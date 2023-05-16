@@ -44,7 +44,7 @@ Installing OpenC3 COSMOS Enterprise is very similar to installing OpenC3 COSMOS.
 1. Stop OpenC3
    1. On Linux/Mac: ./openc3.sh stop
    2. On Windows: openc3.bat stop
-2. Edit .env and change OPENC3_ENTERPRISE_TAG to the specific version you would like to run (ie. OPENC3_ENTERPRISE_TAG=5.0.8)
+2. Edit .env and change OPENC3_ENTERPRISE_TAG to the specific version you would like to run (ie. OPENC3_ENTERPRISE_TAG=5.3.0)
 3. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
    2. On Windows: openc3.bat run
@@ -55,9 +55,9 @@ Installing OpenC3 COSMOS Enterprise is very similar to installing OpenC3 COSMOS.
    1. SECRET_KEY_BASE
    2. OPENC3_SERVICE_PASSWORD
    3. OPENC3_REDIS_PASSWORD
-   4. OPENC3_MINIO_PASSWORD
+   4. OPENC3_BUCKET_PASSWORD
    5. OPENC3_SR_REDIS_PASSWORD
-   6. OPENC3_SR_MINIO_PASSWORD
+   6. OPENC3_SR_BUCKET_PASSWORD
 2. Edit ./openc3-enterprise-redis/users.acl and change the password for each account. Note passwords for openc3/scriptrunner must match the REDIS passwords in the .env file:
    1. openc3
    2. admin
