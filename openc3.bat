@@ -12,6 +12,7 @@ if "%1" == "cli" (
   REM mapped as volume (-v) /openc3/local and container working directory (-w) also set to /openc3/local.
   REM This allows tools running in the container to have a consistent path to the current working directory.
   REM Run the command "ruby /openc3/bin/openc3" with all parameters ignoring the first.
+  docker network create openc3-cosmos-network
   docker run -it --rm --env-file %~dp0.env --network openc3-cosmos-network -v %cd%:/openc3/local -w /openc3/local !OPENC3_ENTERPRISE_REGISTRY!/openc3/openc3-enterprise-operator:!OPENC3_ENTERPRISE_TAG! ruby /openc3/bin/openc3cli !params!
   GOTO :EOF
 )
@@ -19,6 +20,7 @@ if "%1" == "cliroot" (
   FOR /F "tokens=*" %%i in ('findstr /V /B /L /C:# %~dp0.env') do SET %%i
   set params=%*
   call set params=%%params:*%1=%%
+  docker network create openc3-cosmos-network
   docker run -it --rm --env-file %~dp0.env --user=root --network openc3-cosmos-network -v %cd%:/openc3/local -w /openc3/local !OPENC3_ENTERPRISE_REGISTRY!/openc3/openc3-enterprise-operator:!OPENC3_ENTERPRISE_TAG! ruby /openc3/bin/openc3cli !params!
   GOTO :EOF
 )
