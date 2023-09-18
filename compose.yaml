@@ -62,6 +62,7 @@ services:
   openc3-redis-ephemeral:
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis:${OPENC3_ENTERPRISE_TAG}"
     volumes:
+      - "openc3-redis-ephemeral-v:/data"
       - "./cacert.pem:/devel/cacert.pem:z"
       - "./openc3-enterprise-redis/users.acl:/config/users.acl:z"
     restart: "unless-stopped"
@@ -80,7 +81,7 @@ services:
   openc3-cosmos-cmd-tlm-api:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
-    user: "${OPENC3_USER_ID}:${OPENC3_GROUP_ID}"
+    user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-cmd-tlm-api:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
@@ -105,7 +106,7 @@ services:
   openc3-cosmos-script-runner-api:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
-    user: "${OPENC3_USER_ID}:${OPENC3_GROUP_ID}"
+    user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-script-runner-api:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
@@ -130,7 +131,7 @@ services:
   openc3-metrics:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
-    user: "${OPENC3_USER_ID}:${OPENC3_GROUP_ID}"
+    user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-metrics:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
@@ -150,7 +151,7 @@ services:
   openc3-operator:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
-    user: "${OPENC3_USER_ID}:${OPENC3_GROUP_ID}"
+    user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-operator:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
@@ -210,7 +211,7 @@ services:
   openc3-cosmos-init:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
-    user: "${OPENC3_USER_ID}:${OPENC3_GROUP_ID}"
+    user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-init:${OPENC3_ENTERPRISE_TAG}"
     restart: on-failure
     logging:
@@ -271,6 +272,7 @@ services:
 
 volumes:
   openc3-redis-v: {}
+  openc3-redis-ephemeral-v: {}
   openc3-bucket-v: {}
   openc3-gems-v: {}
   openc3-postgresql: {}
