@@ -98,8 +98,12 @@ services:
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
     environment:
-      - "RAILS_ENV=production"
-      - "GEM_HOME=/gems"
+      RAILS_ENV: "production"
+      GEM_HOME: "/gems"
+      OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
+      OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
+      OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
+      OPENC3_BUCKET_PASSWORD: "${OPENC3_BUCKET_PASSWORD}"
     env_file:
       - ".env"
 
@@ -123,8 +127,16 @@ services:
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
     environment:
-      - "RAILS_ENV=production"
-      - "GEM_HOME=/gems"
+      RAILS_ENV: "production"
+      GEM_HOME: "/gems"
+      OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
+      OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
+      OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
+      OPENC3_BUCKET_PASSWORD: "${OPENC3_BUCKET_PASSWORD}"
+      OPENC3_SR_REDIS_USERNAME: "${OPENC3_SR_REDIS_USERNAME}"
+      OPENC3_SR_REDIS_PASSWORD: "${OPENC3_SR_REDIS_PASSWORD}"
+      OPENC3_SR_BUCKET_USERNAME: "${OPENC3_SR_BUCKET_USERNAME}"
+      OPENC3_SR_BUCKET_PASSWORD: "${OPENC3_SR_BUCKET_PASSWORD}"
     env_file:
       - ".env"
 
@@ -144,7 +156,11 @@ services:
     volumes:
       - "./cacert.pem:/devel/cacert.pem:z"
     environment:
-      - "RAILS_ENV=production"
+      RAILS_ENV: "production"
+      OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
+      OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
+      OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
+      OPENC3_BUCKET_PASSWORD: "${OPENC3_BUCKET_PASSWORD}"
     env_file:
       - ".env"
 
@@ -170,7 +186,11 @@ services:
       # Add access to the entire C drive on Windows
       # - "/c:/c"
     environment:
-      - "GEM_HOME=/gems"
+      GEM_HOME: "/gems"
+      OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
+      OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
+      OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
+      OPENC3_BUCKET_PASSWORD: "${OPENC3_BUCKET_PASSWORD}"
     env_file:
       - ".env"
     extra_hosts:
@@ -229,7 +249,13 @@ services:
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
     environment:
-      - "GEM_HOME=/gems"
+      GEM_HOME: "/gems"
+      OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
+      OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
+      OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
+      OPENC3_BUCKET_PASSWORD: "${OPENC3_BUCKET_PASSWORD}"
+      OPENC3_SR_BUCKET_USERNAME: "${OPENC3_SR_BUCKET_USERNAME}"
+      OPENC3_SR_BUCKET_PASSWORD: "${OPENC3_SR_BUCKET_PASSWORD}"
     env_file:
       - ".env"
 
@@ -242,9 +268,9 @@ services:
         max-size: "10m"
         max-file: "3"
     environment:
-      - POSTGRES_USER=keycloak
-      - POSTGRES_PASSWORD=keycloak123
-      - POSTGRES_DB=keycloak
+      POSTGRES_USER: "${KC_DB_USERNAME}"
+      POSTGRES_PASSWORD: "${KC_DB_PASSWORD}"
+      POSTGRES_DB: "keycloak"
     volumes:
       - "openc3-postgresql:/var/lib/postgresql/data"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -258,13 +284,15 @@ services:
         max-size: "10m"
         max-file: "3"
     environment:
-      - KC_HOSTNAME=localhost
-      - KC_HOSTNAME_PORT=2900
       # Use these settings when enabling SSL in keycloak
-      # - KC_HOSTNAME=mydomain.com
-      # - KC_HOSTNAME_PORT=-1
-      - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
+      # KC_HOSTNAME: "mydomain.com"
+      # KC_HOSTNAME_PORT: "-1"
+      KC_HOSTNAME: "localhost"
+      KC_HOSTNAME_PORT: "2900"
+      KEYCLOAK_ADMIN: "${KEYCLOAK_ADMIN}"
+      KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD}"
+      KC_DB_USERNAME: "${KC_DB_USERNAME}"
+      KC_DB_PASSWORD: "${KC_DB_PASSWORD}"
     volumes:
       - "./cacert.pem:/devel/cacert.pem:z"
     depends_on:
