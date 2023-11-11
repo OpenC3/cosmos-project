@@ -18,7 +18,7 @@ networks:
 
 services:
   openc3-minio:
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-minio:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-minio${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
       - "openc3-bucket-v:/data"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -42,7 +42,7 @@ services:
       NODE_EXTRA_CA_CERTS: "/devel/cacert.pem"
 
   openc3-redis:
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
       - "openc3-redis-v:/data"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -60,18 +60,18 @@ services:
       NODE_EXTRA_CA_CERTS: "/devel/cacert.pem"
 
   openc3-redis-ephemeral:
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
       - "openc3-redis-ephemeral-v:/data"
       - "./cacert.pem:/devel/cacert.pem:z"
       - "./openc3-enterprise-redis/users.acl:/config/users.acl:z"
     restart: "unless-stopped"
+    command: ["redis-server", "/config/redis_ephemeral.conf"]
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
-    command: ["redis-server", "/config/redis_ephemeral.conf"]
     environment:
       SSL_CERT_FILE: "/devel/cacert.pem"
       CURL_CA_BUNDLE: "/devel/cacert.pem"
@@ -82,13 +82,8 @@ services:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
     user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-cmd-tlm-api:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-cmd-tlm-api${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
     depends_on:
       - "openc3-redis"
       - "openc3-redis-ephemeral"
@@ -97,9 +92,15 @@ services:
       - "openc3-gems-v:/gems"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       RAILS_ENV: "production"
       GEM_HOME: "/gems"
+      PYTHONUSERBASE: "/gems/python_packages"
       OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
       OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
       OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
@@ -111,13 +112,8 @@ services:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
     user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-script-runner-api:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-script-runner-api${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
     depends_on:
       - "openc3-redis"
       - "openc3-redis-ephemeral"
@@ -126,9 +122,15 @@ services:
       - "openc3-gems-v:/gems:ro"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       RAILS_ENV: "production"
       GEM_HOME: "/gems"
+      PYTHONUSERBASE: "/gems/python_packages"
       OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
       OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
       OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
@@ -144,7 +146,7 @@ services:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
     user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-metrics:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-metrics${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
       driver: "json-file"
@@ -168,13 +170,8 @@ services:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
     user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-operator:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-operator${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
     depends_on:
       - "openc3-redis"
       - "openc3-redis-ephemeral"
@@ -185,8 +182,14 @@ services:
       - "./cacert.pem:/devel/cacert.pem:z"
       # Add access to the entire C drive on Windows
       # - "/c:/c"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       GEM_HOME: "/gems"
+      PYTHONUSERBASE: "/gems/python_packages"
       OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
       OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
       OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
@@ -198,7 +201,7 @@ services:
     command: ["ruby", "/openc3/lib/openc3/operators/microservice_operator.rb"]
 
   openc3-traefik:
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-traefik:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-traefik${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
       - "./cacert.pem:/devel/cacert.pem:z"
       - "./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z"
@@ -213,15 +216,15 @@ services:
       # - "80:80"
       # - "443:443"
     restart: "unless-stopped"
+    depends_on:
+      - "openc3-redis"
+      - "openc3-redis-ephemeral"
+      - "openc3-minio"
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
-    depends_on:
-      - "openc3-redis"
-      - "openc3-redis-ephemeral"
-      - "openc3-minio"
     environment:
       SSL_CERT_FILE: "/devel/cacert.pem"
       CURL_CA_BUNDLE: "/devel/cacert.pem"
@@ -232,13 +235,8 @@ services:
     # For rootless podman - Uncomment this user line and comment out the next
     # user: 0:0
     user: "${OPENC3_USER_ID:-1000}:${OPENC3_GROUP_ID:-1000}"
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-init:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-init${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: on-failure
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
     depends_on:
       - "openc3-traefik"
       - "openc3-redis"
@@ -248,8 +246,14 @@ services:
       - "openc3-gems-v:/gems"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       GEM_HOME: "/gems"
+      PYTHONUSERBASE: "/gems/python_packages"
       OPENC3_REDIS_USERNAME: "${OPENC3_REDIS_USERNAME}"
       OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
       OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
@@ -260,7 +264,7 @@ services:
       - ".env"
 
   openc3-postgresql:
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-postgresql:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-postgresql${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
       driver: "json-file"
@@ -276,7 +280,7 @@ services:
       - "./cacert.pem:/devel/cacert.pem:z"
 
   openc3-keycloak:
-    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-keycloak:${OPENC3_ENTERPRISE_TAG}"
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-keycloak${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
     logging:
       driver: "json-file"
