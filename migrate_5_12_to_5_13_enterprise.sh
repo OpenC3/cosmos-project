@@ -14,10 +14,10 @@
 
 # Legal Notice:
 
-# THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, 
+# THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
-# PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE 
-# FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, 
+# PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+# FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 # ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 # Stop running
@@ -34,19 +34,18 @@ curl -G -H "Authorization: Bearer $GITHUB_PAT" https://raw.githubusercontent.com
 # Determine current directory for docker compose naming of volumes
 currentdir=${PWD##*/}
 
-# Get current user id 
+# Get current user id
 userid=`id -u`
 
 # Adjust file permissions in Redis volumes
 docker run --rm -v "${currentdir}_openc3-redis-v:/original" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "chown -R $userid /original"
 docker run --rm -v "${currentdir}_openc3-redis-ephemeral-v:/original" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "chown -R $userid /original"
-  
+
 # Adjust file permissions in Minio bucket volume
 docker run --rm -v "${currentdir}_openc3-bucket-v:/original" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "chown -R $userid:$userid /original"
 
 # Handle rename of postgres volume
 docker run --rm -v "${currentdir}_openc3-postgresql:/original" -v "${currentdir}_openc3-postgresql-v:/new" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "cp -Rp /original/* /new/ && chown 70:70 /new"
-
 
 # All Done! - At this point you should be able to startup successfully with ./openc3.sh run
 # Check "docker ps" to make sure none of your containers are restarting. If so, please reach out to support@openc3.com
