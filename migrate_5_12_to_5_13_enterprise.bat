@@ -43,6 +43,7 @@ REM Adjust file permissions in Minio bucket volume
 docker run --rm -v "%CurrDirName%_openc3-bucket-v:/original" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "chown -R 1001:1001 /original"
 
 REM Handle rename and adjust file permissions in Postgresql volume
+docker volume create --label "com.docker.compose.project"="%CurrDirName%" --label "com.docker.compose.version"="2.23.0" --label "com.docker.compose.volume"="openc3-postgresql-v" "%CurrDirName%_openc3-postgresql-v"
 docker run --rm -v "%CurrDirName%_openc3-postgresql:/original" -v "%CurrDirName%_openc3-postgresql-v:/new" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "cp -Rp /original/* /new/ && chown -R 70:70 /new"
 
 REM All Done! - At this point you should be able to startup successfully with openc3.bat run

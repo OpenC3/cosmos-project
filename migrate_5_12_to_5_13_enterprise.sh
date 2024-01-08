@@ -45,6 +45,7 @@ docker run --rm -v "${currentdir}_openc3-redis-ephemeral-v:/original" --user roo
 docker run --rm -v "${currentdir}_openc3-bucket-v:/original" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "chown -R $userid:$userid /original"
 
 # Handle rename of postgres volume
+docker volume create --label "com.docker.compose.project"="${currentdir}" --label "com.docker.compose.version"="2.23.0" --label "com.docker.compose.volume"="openc3-postgresql-v" "${currentdir}_openc3-postgresql-v"
 docker run --rm -v "${currentdir}_openc3-postgresql:/original" -v "${currentdir}_openc3-postgresql-v:/new" --user root docker.io/openc3inc/openc3-operator:5.13.0 sh -c "cp -Rp /original/* /new/ && chown 70:70 /new"
 
 # All Done! - At this point you should be able to startup successfully with ./openc3.sh run
