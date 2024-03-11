@@ -1,8 +1,9 @@
 ---
-# Listen for everything coming in on the standard HTTP port
+# Listen for everything coming in on the COSMOS HTTP port
+# We don't bind to 80 because traefik isn't running as root
 entrypoints:
   web:
-    address: ":80"
+    address: ":2900"
 ping:
   entryPoint: "web"
 http:

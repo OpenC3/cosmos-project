@@ -4,7 +4,7 @@
 # All Rights Reserved.
 #
 # Modified by OpenC3, Inc.
-# All changes Copyright 2022, OpenC3, Inc.
+# All changes Copyright 2024, OpenC3, Inc.
 # All Rights Reserved
 #
 # This file may only be used under the terms of a commercial license
@@ -207,10 +207,10 @@ services:
       # - "./openc3-enterprise-traefik/cert.key:/etc/traefik/cert.key:z"
       # - "./openc3-enterprise-traefik/cert.crt:/etc/traefik/cert.crt:z"
     ports:
-      - "127.0.0.1:2900:80"
-      - "127.0.0.1:2943:443"
-      # - "80:80"
-      # - "443:443"
+      - "127.0.0.1:2900:2900"
+      - "127.0.0.1:2943:2943"
+      # - "80:2900"
+      # - "443:2943"
     restart: "unless-stopped"
     depends_on:
       - "openc3-redis"
@@ -270,6 +270,7 @@ services:
       POSTGRES_USER: "${KC_DB_USERNAME}"
       POSTGRES_PASSWORD: "${KC_DB_PASSWORD}"
       POSTGRES_DB: "keycloak"
+      PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - "openc3-postgresql-v:/var/lib/postgresql/data"
       - "./cacert.pem:/devel/cacert.pem:z"
