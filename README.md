@@ -79,10 +79,10 @@ Important: Before exposing OpenC3 COSMOS to any network, even a local network, m
    4. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/cert.crt:/etc/traefik/cert.crt"`
    5. Edit the openc3-keycloak section and change KC_HOSTNAME to your domain and KC_HOSTNAME_PORT to -1
 4. If you are able to run as the standard browser ports 80/443, edit compose.yaml:
-   1. Comment out this openc3-traefik line: `- "127.0.0.1:2900:80"`
-   2. Comment out this openc3-traefik line: `- "127.0.0.1:2943:443"`
-   3. Uncomment out this openc3-traefik line: `- "80:80"`
-   4. Uncomment out this openc3-traefik line: `- "443:443"`
+   1. Comment out this openc3-traefik line: `- "127.0.0.1:2900:2900"`
+   2. Comment out this openc3-traefik line: `- "127.0.0.1:2943:2943"`
+   3. Uncomment out this openc3-traefik line: `- "80:2900"`
+   4. Uncomment out this openc3-traefik line: `- "443:2943"`
 5. Edit ./openc3-enterprise-traefik/traefik-ssl.yaml 2. Update line 22 to your domain: - main: "mydomain.com" # Update with your domain
 6. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
@@ -100,10 +100,10 @@ Warning: These directions only work when exposing OpenC3 COSMOS to the internet.
    1. Comment out this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z"`
    2. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik-letsencrypt.yaml:/etc/traefik/traefik.yaml"`
 3. Edit compose.yaml:
-   1. Comment out this openc3-traefik line: `- "127.0.0.1:2900:80"`
-   2. Comment out this openc3-traefik line: `- "127.0.0.1:2943:443"`
-   3. Uncomment out this openc3-traefik line: `- "80:80"`
-   4. Uncomment out this openc3-traefik line: `- "443:443"`
+   1. Comment out this openc3-traefik line: `- "127.0.0.1:2900:2900"`
+   2. Comment out this openc3-traefik line: `- "127.0.0.1:2943:2943"`
+   3. Uncomment out this openc3-traefik line: `- "80:2900"`
+   4. Uncomment out this openc3-traefik line: `- "443:2943"`
    5. Edit the openc3-keycloak section and change KC_HOSTNAME to your domain and KC_HOSTNAME_PORT to -1
 4. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
@@ -119,7 +119,7 @@ Warning: This is not recommended except for temporary testing on a local network
 1. Edit compose.yaml
    1. Comment out this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z"`
    2. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik-allow-http.yaml:/etc/traefik/traefik.yaml"`
-   3. Remove 127.0.0.1: from this line and replace 2900 with 80: `- "127.0.0.1:2900:80"`
+   3. Remove 127.0.0.1: from this line and replace 2900 with 80: `- "127.0.0.1:2900:2900"`
 2. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
    2. On Windows: openc3.bat run
