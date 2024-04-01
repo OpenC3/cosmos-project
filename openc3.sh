@@ -35,7 +35,7 @@ fi
 set -e
 
 usage() {
-  echo "Usage: $1 [cli, cliroot, start, stop, cleanup, build, deploy]" >&2
+  echo "Usage: $1 [cli, cliroot, start, stop, cleanup, run, util]" >&2
   echo "*  cli: run a cli command as the default user ('cli help' for more info)" 1>&2
   echo "*  cliroot: run a cli command as the root user ('cli help' for more info)" 1>&2
   echo "*  start: start the docker compose openc3" >&2
@@ -100,6 +100,9 @@ case $1 in
     ;;
   run )
     ${DOCKER_COMPOSE_COMMAND} -f compose.yaml up -d
+    ;;
+  run-ubi )
+    OPENC3_IMAGE_SUFFIX=-ubi OPENC3_REDIS_VOLUME=/home/data ${DOCKER_COMPOSE_COMMAND} -f compose.yaml up -d
     ;;
   util )
     set -a

@@ -89,7 +89,7 @@ GOTO :EOF
 GOTO :EOF
 
 :usage
-  @echo Usage: %0 [start, stop, cleanup, build, run, deploy, util] 1>&2
+  @echo Usage: %0 [cli, cliroot, start, stop, cleanup, run, util] 1>&2
   @echo *  cli: run a cli command as the default user ('cli help' for more info) 1>&2
   @echo *  cliroot: run a cli command as the root user ('cli help' for more info) 1>&2
   @echo *  start: run the docker containers for openc3 1>&2

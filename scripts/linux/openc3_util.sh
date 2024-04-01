@@ -31,40 +31,48 @@ usage() {
 
 saveTar() {
   if [ "$#" -lt 3 ]; then
-    echo "Usage: save <REPO> <NAMESPACE> <TAG>" >&2
+    echo "Usage: save <REPO> <NAMESPACE> <TAG> <SUFFIX>" >&2
     echo "e.g. save ghcr.io openc3 5.1.0" >&2
   fi
   repo=$1
   namespace=$2
   tag=$3
+  suffix=""
+  if [[ -n "$4" ]]; then
+    suffix=$4
+  fi
   mkdir -p tmp
 
   set -x
-  docker pull $repo/$namespace/openc3-enterprise-gem:$tag
-  docker pull $repo/$namespace/openc3-enterprise-metrics:$tag
-  docker pull $repo/$namespace/openc3-enterprise-operator:$tag
-  docker pull $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api:$tag
-  docker pull $repo/$namespace/openc3-cosmos-enterprise-script-runner-api:$tag
-  docker pull $repo/$namespace/openc3-enterprise-traefik:$tag
-  docker pull $repo/$namespace/openc3-enterprise-redis:$tag
-  docker pull $repo/$namespace/openc3-enterprise-minio:$tag
-  docker pull $repo/$namespace/openc3-cosmos-enterprise-init:$tag
-  docker pull $repo/$namespace/openc3-enterprise-keycloak:$tag
-  docker pull $repo/$namespace/openc3-enterprise-postgresql:$tag
-  docker pull $repo/$namespace/openc3-enterprise-nfs:$tag
+  docker pull $repo/$namespace/openc3-enterprise-gem$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-metrics$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-operator$suffix:$tag
+  docker pull $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api$suffix:$tag
+  docker pull $repo/$namespace/openc3-cosmos-enterprise-script-runner-api$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-traefik$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-redis$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-minio$suffix:$tag
+  docker pull $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
+  if [[ -z "$suffix" ]]; then
+    docker pull $repo/$namespace/openc3-enterprise-nfs$suffix:$tag
+  fi
 
-  docker save $repo/$namespace/openc3-enterprise-gem:$tag -o tmp/openc3-enterprise-gem-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-metrics:$tag -o tmp/openc3-enterprise-metrics-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-operator:$tag -o tmp/openc3-enterprise-operator-$tag.tar
-  docker save $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api:$tag -o tmp/openc3-cosmos-enterprise-cmd-tlm-api-$tag.tar
-  docker save $repo/$namespace/openc3-cosmos-enterprise-script-runner-api:$tag -o tmp/openc3-cosmos-enterprise-script-runner-api-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-traefik:$tag -o tmp/openc3-enterprise-traefik-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-redis:$tag -o tmp/openc3-enterprise-redis-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-minio:$tag -o tmp/openc3-enterprise-minio-$tag.tar
-  docker save $repo/$namespace/openc3-cosmos-enterprise-init:$tag -o tmp/openc3-cosmos-enterprise-init-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-keycloak:$tag -o tmp/openc3-enterprise-keycloak-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-postgresql:$tag -o tmp/openc3-enterprise-postgresql-$tag.tar
-  docker save $repo/$namespace/openc3-enterprise-nfs:$tag -o tmp/openc3-enterprise-postgresql-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-gem$suffix:$tag -o tmp/openc3-enterprise-gem$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-metrics$suffix:$tag -o tmp/openc3-enterprise-metrics$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-operator$suffix:$tag -o tmp/openc3-enterprise-operator$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api$suffix:$tag -o tmp/openc3-cosmos-enterprise-cmd-tlm-api$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-cosmos-enterprise-script-runner-api$suffix:$tag -o tmp/openc3-cosmos-enterprise-script-runner-api$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-traefik$suffix:$tag -o tmp/openc3-enterprise-traefik$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-redis$suffix:$tag -o tmp/openc3-enterprise-redis$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-minio$suffix:$tag -o tmp/openc3-enterprise-minio$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag -o tmp/openc3-cosmos-enterprise-init$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag -o tmp/openc3-enterprise-keycloak$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
+  if [[ -z "$suffix" ]]; then
+    docker save $repo/$namespace/openc3-enterprise-nfs$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
+  fi
   set +x
 }
 
@@ -74,25 +82,31 @@ loadTar() {
   else
     tag=$1
   fi
+  suffix=""
+  if [[ -n "$2" ]]; then
+    suffix=$2
+  fi
   set -x
-  docker load -i tmp/openc3-enterprise-gem-$tag.tar
-  docker load -i tmp/openc3-enterprise-metrics-$tag.tar
-  docker load -i tmp/openc3-enterprise-operator-$tag.tar
-  docker load -i tmp/openc3-cosmos-enterprise-cmd-tlm-api-$tag.tar
-  docker load -i tmp/openc3-cosmos-enterprise-script-runner-api-$tag.tar
-  docker load -i tmp/openc3-enterprise-traefik-$tag.tar
-  docker load -i tmp/openc3-enterprise-redis-$tag.tar
-  docker load -i tmp/openc3-enterprise-minio-$tag.tar
-  docker load -i tmp/openc3-cosmos-enterprise-init-$tag.tar
-  docker load -i tmp/openc3-enterprise-keycloak-$tag.tar
-  docker load -i tmp/openc3-enterprise-postgresql-$tag.tar
-  docker load -i tmp/openc3-enterprise-nfs-$tag.tar
+  docker load -i tmp/openc3-enterprise-gem$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-metrics$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-operator$suffix-$tag.tar
+  docker load -i tmp/openc3-cosmos-enterprise-cmd-tlm-api$suffix-$tag.tar
+  docker load -i tmp/openc3-cosmos-enterprise-script-runner-api$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-traefik$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-redis$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-minio$suffix-$tag.tar
+  docker load -i tmp/openc3-cosmos-enterprise-init$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-keycloak$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-postgresql$suffix-$tag.tar
+  if [[ -z "$suffix" ]]; then
+    docker load -i tmp/openc3-enterprise-nfs$suffix-$tag.tar
+  fi
   set +x
 }
 
 tag() {
   if [ "$#" -lt 4 ]; then
-    echo "Usage: tag <REPO1> <REPO2> <NAMESPACE1> <TAG1> <NAMESPACE2> <TAG2>" >&2
+    echo "Usage: tag <REPO1> <REPO2> <NAMESPACE1> <TAG1> <NAMESPACE2> <TAG2> <SUFFIX>" >&2
     echo "e.g. tag ghcr.io localhost:12345 openc3 latest" >&2
     echo "Note: NAMESPACE2 and TAG2 default to NAMESPACE1 and TAG1 if not given" >&2
     exit 1
@@ -110,46 +124,58 @@ tag() {
   if [[ -n "$6" ]]; then
     tag2=$6
   fi
+  suffix=""
+  if [[ -n "$7" ]]; then
+    suffix=$7
+  fi
 
   set -x
-  docker tag $repo1/$namespace1/openc3-enterprise-gem:$tag1 $repo2/$namespace2/openc3-enterprise-gem:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-metrics:$tag1 $repo2/$namespace2/openc3-enterprise-metrics:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-operator:$tag1 $repo2/$namespace2/openc3-enterprise-operator:$tag2
-  docker tag $repo1/$namespace1/openc3-cosmos-enterprise-cmd-tlm-api:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-cmd-tlm-api:$tag2
-  docker tag $repo1/$namespace1/openc3-cosmos-enterprise-script-runner-api:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-script-runner-api:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-traefik:$tag1 $repo2/$namespace2/openc3-enterprise-traefik:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-redis:$tag1 $repo2/$namespace2/openc3-enterprise-redis:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-minio:$tag1 $repo2/$namespace2/openc3-enterprise-minio:$tag2
-  docker tag $repo1/$namespace1/openc3-cosmos-enterprise-init:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-init:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-keycloak:$tag1 $repo2/$namespace2/openc3-enterprise-keycloak:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-postgresql:$tag1 $repo2/$namespace2/openc3-enterprise-postgresql:$tag2
-  docker tag $repo1/$namespace1/openc3-enterprise-nfs:$tag1 $repo2/$namespace2/openc3-enterprise-nfs:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-gem$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-gem$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-metrics$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-metrics$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-operator$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-operator$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-cosmos-enterprise-cmd-tlm-api$suffix:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-cmd-tlm-api$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-cosmos-enterprise-script-runner-api$suffix:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-script-runner-api$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-traefik$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-traefik$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-redis$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-redis$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-minio$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-minio$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-cosmos-enterprise-init$suffix:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-init$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-keycloak$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-keycloak$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-postgresql$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-postgresql$suffix:$tag2
+  if [[ -z "$suffix" ]]; then
+    docker tag $repo1/$namespace1/openc3-enterprise-nfs$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-nfs$suffix:$tag2
+  fi
   set +x
 }
 
 push() {
-  if [ "$#" -ne 3 ]; then
-    echo "Usage: push <REPO> <NAMESPACE> <TAG>" >&2
+  if [ "$#" -lt 3 ]; then
+    echo "Usage: push <REPO> <NAMESPACE> <TAG> <SUFFIX>" >&2
     echo "e.g. push localhost:12345 openc3 latest" >&2
     exit 1
   fi
   repo=$1
   namespace=$2
   tag=$3
+  suffix=""
+  if [[ -n "$4" ]]; then
+    suffix=$4
+  fi
 
   set -x
-  docker push $repo/$namespace/openc3-enterprise-gem:$tag
-  docker push $repo/$namespace/openc3-enterprise-metrics:$tag
-  docker push $repo/$namespace/openc3-enterprise-operator:$tag
-  docker push $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api:$tag
-  docker push $repo/$namespace/openc3-cosmos-enterprise-script-runner-api:$tag
-  docker push $repo/$namespace/openc3-enterprise-traefik:$tag
-  docker push $repo/$namespace/openc3-enterprise-redis:$tag
-  docker push $repo/$namespace/openc3-enterprise-minio:$tag
-  docker push $repo/$namespace/openc3-cosmos-enterprise-init:$tag
-  docker push $repo/$namespace/openc3-enterprise-keycloak:$tag
-  docker push $repo/$namespace/openc3-enterprise-postgresql:$tag
-  docker push $repo/$namespace/openc3-enterprise-nfs:$tag
+  docker push $repo/$namespace/openc3-enterprise-gem$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-metrics$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-operator$suffix:$tag
+  docker push $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api$suffix:$tag
+  docker push $repo/$namespace/openc3-cosmos-enterprise-script-runner-api$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-traefik$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-redis$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-minio$suffix:$tag
+  docker push $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
+  if [[ -z "$suffix" ]]; then
+    docker push $repo/$namespace/openc3-enterprise-nfs$suffix:$tag
+  fi
   set +x
 }
 
