@@ -1,0 +1,24 @@
+# config file version
+apiVersion: 1
+
+# list of datasources to insert/update
+# Note: You can get details on existing datasources at
+# http://localhost:2900/grafana/api/datasources
+datasources:
+  - name: COSMOS
+    orgId: 1
+    type: openc3-cosmos-datasource
+    typeName: COSMOS
+    typeLogoUrl: public/plugins/openc3-cosmos-datasource/img/logo.svg
+    access: proxy
+    url: ""
+    editable: true
+    basicAuth: false
+    isDefault: true
+    readOnly: false
+    jsonData:
+      clientId: api
+      cosmosUrl: http://localhost:2900
+      keycloakUrl: http://localhost:2900/auth
+      realm: openc3
+      scope: DEFAULT
