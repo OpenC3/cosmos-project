@@ -299,9 +299,18 @@ services:
     depends_on:
       - openc3-postgresql
 
+  openc3-grafana:
+    image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-grafana${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
+    restart: unless-stopped
+    volumes:
+      - "openc3-grafana-v:/var/lib/grafana"
+      - "./openc3-enterprise-grafana/grafana.ini:/etc/grafana/grafana.ini:z"
+      - "./openc3-enterprise-grafana/cosmos.yaml:/etc/grafana/provisioning/datasources/cosmos.yaml:z"
+
 volumes:
   openc3-redis-v: {}
   openc3-redis-ephemeral-v: {}
   openc3-bucket-v: {}
   openc3-gems-v: {}
   openc3-postgresql-v: {}
+  openc3-grafana-v: {}

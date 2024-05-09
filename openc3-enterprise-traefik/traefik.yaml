@@ -42,21 +42,26 @@ http:
     metrics-router:
       rule: PathPrefix(`/metrics`)
       service: service-metrics
-      priority: 10
+      priority: 11
     # Route to keycloak
     keycloak-router:
       rule: PathPrefix(`/auth`)
       service: service-keycloak
-      priority: 9
+      priority: 10
     # Route to the openc3 cmd/tlm api
     api-router:
       rule: PathPrefix(`/openc3-api`)
       service: service-api
-      priority: 8
+      priority: 9
     # Route to the script api
     script-router:
       rule: PathPrefix(`/script-api`)
       service: service-script
+      priority: 8
+    # Route to grafana
+    grafana-router:
+      rule: PathPrefix(`/grafana`)
+      service: service-grafana
       priority: 7
     # Route to other tool plugins hosted statically in Minio
     # Matches any path with a file extension which is assumed to be
@@ -143,6 +148,12 @@ http:
         passHostHeader: false
         servers:
           - url: "http://openc3-minio:9000"
+    # The Grafana server
+    service-grafana:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://openc3-grafana:3000"
 # Declare the routes are currently coming from this file, not dynamically
 providers:
   file:

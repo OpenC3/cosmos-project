@@ -55,6 +55,7 @@ saveTar() {
   docker pull $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-grafana$suffix:$tag
   if [[ -z "$suffix" ]]; then
     docker pull $repo/$namespace/openc3-enterprise-nfs$suffix:$tag
   fi
@@ -70,6 +71,7 @@ saveTar() {
   docker save $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag -o tmp/openc3-cosmos-enterprise-init$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag -o tmp/openc3-enterprise-keycloak$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-grafana$suffix:$tag -o tmp/openc3-enterprise-grafana$suffix-$tag.tar
   if [[ -z "$suffix" ]]; then
     docker save $repo/$namespace/openc3-enterprise-nfs$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
   fi
@@ -98,6 +100,7 @@ loadTar() {
   docker load -i tmp/openc3-cosmos-enterprise-init$suffix-$tag.tar
   docker load -i tmp/openc3-enterprise-keycloak$suffix-$tag.tar
   docker load -i tmp/openc3-enterprise-postgresql$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-grafana$suffix-$tag.tar
   if [[ -z "$suffix" ]]; then
     docker load -i tmp/openc3-enterprise-nfs$suffix-$tag.tar
   fi
@@ -141,6 +144,7 @@ tag() {
   docker tag $repo1/$namespace1/openc3-cosmos-enterprise-init$suffix:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-init$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-enterprise-keycloak$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-keycloak$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-enterprise-postgresql$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-postgresql$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-grafana$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-grafana$suffix:$tag2
   if [[ -z "$suffix" ]]; then
     docker tag $repo1/$namespace1/openc3-enterprise-nfs$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-nfs$suffix:$tag2
   fi
@@ -173,6 +177,7 @@ push() {
   docker push $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag
   docker push $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag
   docker push $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-grafana$suffix:$tag
   if [[ -z "$suffix" ]]; then
     docker push $repo/$namespace/openc3-enterprise-nfs$suffix:$tag
   fi

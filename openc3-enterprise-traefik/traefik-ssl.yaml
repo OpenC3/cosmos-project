@@ -66,7 +66,7 @@ http:
       middlewares:
         - "sslHeaders"
       service: service-metrics
-      priority: 10
+      priority: 11
       tls: {}
     # Route to keycloak
     keycloak-router:
@@ -74,18 +74,24 @@ http:
       middlewares:
         - "sslHeaders"
       service: service-keycloak
-      priority: 9
+      priority: 10
       tls: {}
     # Route to the openc3 cmd/tlm api
     api-router:
       rule: PathPrefix(`/openc3-api`)
       service: service-api
-      priority: 8
+      priority: 9
       tls: {}
     # Route to the script api
     script-router:
       rule: PathPrefix(`/script-api`)
       service: service-script
+      priority: 8
+      tls: {}
+    # Route to grafana
+    grafana-router:
+      rule: PathPrefix(`/grafana`)
+      service: service-grafana
       priority: 7
       tls: {}
     # Route to other tool plugins hosted statically in Minio
@@ -179,6 +185,12 @@ http:
         passHostHeader: false
         servers:
           - url: "http://openc3-minio:9000"
+    # The Grafana server
+    service-grafana:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://openc3-grafana:3000"
 # Declare the routes are currently coming from this file, not dynamically
 providers:
   file:
