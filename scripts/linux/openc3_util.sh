@@ -73,7 +73,7 @@ saveTar() {
   docker save $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-grafana$suffix:$tag -o tmp/openc3-enterprise-grafana$suffix-$tag.tar
   if [[ -z "$suffix" ]]; then
-    docker save $repo/$namespace/openc3-enterprise-nfs$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
+    docker save $repo/$namespace/openc3-enterprise-nfs$suffix:$tag -o tmp/openc3-enterprise-nfs$suffix-$tag.tar
   fi
   set +x
 }
