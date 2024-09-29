@@ -55,22 +55,12 @@ case $1 in
     # Source the .env file to setup environment variables
     set -a
     . "$(dirname -- "$0")/.env"
-    # Start (and remove when done --rm) the openc3-enterprise-operator container with the current working directory
+    # Start (and remove when done --rm) the openc3-cosmos-enterprise-cmd-tlm-api container with the current working directory
     # mapped as volume (-v) /openc3/local and container working directory (-w) also set to /openc3/local.
     # This allows tools running in the container to have a consistent path to the current working directory.
     # Run the command "ruby /openc3/bin/openc3cli" with all parameters starting at 2 since the first is 'openc3'
     args=`echo $@ | { read _ args; echo $args; }`
-    # Make sure the network exists
-    (docker network create openc3-cosmos-network || true) &> /dev/null
-    docker run -it --rm --env-file "$(dirname -- "$0")/.env" --user=$OPENC3_USER_ID:$OPENC3_GROUP_ID --network openc3-cosmos-network -v `pwd`:/openc3/local:z -w /openc3/local $OPENC3_ENTERPRISE_REGISTRY/openc3/openc3-enterprise-operator$OPENC3_IMAGE_SUFFIX:$OPENC3_ENTERPRISE_TAG ruby /openc3/bin/openc3cli $args
-    set +a
-    ;;
-  cliroot )
-    set -a
-    . "$(dirname -- "$0")/.env"
-    args=`echo $@ | { read _ args; echo $args; }`
-    (docker network create openc3-cosmos-network || true) &> /dev/null
-    docker run -it --rm --env-file "$(dirname -- "$0")/.env" --user=root --network openc3-cosmos-network -v `pwd`:/openc3/local:z -w /openc3/local $OPENC3_ENTERPRISE_REGISTRY/openc3/openc3-enterprise-operator$OPENC3_IMAGE_SUFFIX:$OPENC3_ENTERPRISE_TAG ruby /openc3/bin/openc3cli $args
+    ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_USER=$OPENC3_API_USER -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli $args
     set +a
     ;;
   start )

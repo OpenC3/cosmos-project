@@ -10,10 +10,6 @@
 # This file may only be used under the terms of a commercial license
 # purchased from OpenC3, Inc.
 
-networks:
-  default:
-    name: openc3-cosmos-network
-
 services:
   openc3-minio:
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
@@ -175,6 +171,8 @@ services:
       - "./cacert.pem:/devel/cacert.pem:z"
       # Add access to the entire C drive on Windows
       # - "/c:/c"
+    ports:
+      - "0.0.0.0:162:162/udp"
     logging:
       driver: "json-file"
       options:
