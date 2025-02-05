@@ -5,6 +5,7 @@ tls:
       defaultCertificate:
         certFile: "/etc/traefik/cert.crt"
         keyFile: "/etc/traefik/cert.key"
+
 entrypoints:
   web:
     address: ":2900"
@@ -14,6 +15,7 @@ entrypoints:
           to: ":2943" # This should match port forwarding in your compose.yaml
           scheme: https
           permanent: false
+
   websecure:
     address: ":2943"
     http:
@@ -60,11 +62,21 @@ http:
         replacement: "$1.html"
   routers:
     # Note: Priorities control router check order with highest priority evaluated first
+    # Route to the openc3 cmd/tlm api websockets
+    api-cable-router:
+      rule: PathPrefix(`/openc3-api/cable`)
+      service: service-api-cable
+      priority: 13
+      tls: {}
+    # Route to the openc3 script api websockets
+    script-cable-router:
+      rule: PathPrefix(`/script-api/cable`)
+      service: service-script-cable
+      priority: 12
+      tls: {}
     # Route to metrics
     metrics-router:
       rule: PathPrefix(`/metrics`)
-      middlewares:
-        - "sslHeaders"
       service: service-metrics
       priority: 11
       tls: {}
@@ -155,6 +167,18 @@ http:
       priority: 1
       tls: {}
   services:
+    # The OpenC3 cmd/tlm api cable service
+    service-api-cable:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "http://openc3-cosmos-cmd-tlm-api:3901"
+    # The OpenC3 script api cable service
+    service-script-cable:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "http://openc3-cosmos-script-runner-api:3902"
     # The Metrics service
     service-metrics:
       loadBalancer:
@@ -164,7 +188,7 @@ http:
     # The Keycloak service
     service-keycloak:
       loadBalancer:
-        passHostHeader: false
+        passHostHeader: true
         servers:
           - url: "http://openc3-keycloak:8080"
     # The OpenC3 cmd/tlm api service

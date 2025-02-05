@@ -100,6 +100,7 @@ services:
       OPENC3_REDIS_PASSWORD: "${OPENC3_REDIS_PASSWORD}"
       OPENC3_BUCKET_USERNAME: "${OPENC3_BUCKET_USERNAME}"
       OPENC3_BUCKET_PASSWORD: "${OPENC3_BUCKET_PASSWORD}"
+      ANYCABLE_REDIS_URL: "redis://${OPENC3_REDIS_USERNAME}:${OPENC3_REDIS_PASSWORD}@${OPENC3_REDIS_HOSTNAME}:${OPENC3_REDIS_PORT}"
     env_file:
       - ".env"
 
@@ -132,6 +133,7 @@ services:
       OPENC3_SR_REDIS_PASSWORD: "${OPENC3_SR_REDIS_PASSWORD}"
       OPENC3_SR_BUCKET_USERNAME: "${OPENC3_SR_BUCKET_USERNAME}"
       OPENC3_SR_BUCKET_PASSWORD: "${OPENC3_SR_BUCKET_PASSWORD}"
+      ANYCABLE_REDIS_URL: "redis://${OPENC3_REDIS_USERNAME}:${OPENC3_REDIS_PASSWORD}@${OPENC3_REDIS_HOSTNAME}:${OPENC3_REDIS_PORT}"
     env_file:
       - ".env"
 
@@ -280,10 +282,8 @@ services:
         max-file: "3"
     environment:
       # Use these settings when enabling SSL in keycloak
-      # KC_HOSTNAME: "mydomain.com"
-      # KC_HOSTNAME_PORT: "-1"
-      KC_HOSTNAME: "localhost"
-      KC_HOSTNAME_PORT: "2900"
+      # KC_HOSTNAME: "https://mydomain.com/auth"
+      KC_HOSTNAME: "http://localhost:2900/auth"
       KEYCLOAK_ADMIN: "${KEYCLOAK_ADMIN}"
       KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD}"
       KC_DB_USERNAME: "${KC_DB_USERNAME}"
@@ -297,6 +297,7 @@ services:
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-grafana${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: unless-stopped
     volumes:
+      - "./cacert.pem:/devel/cacert.pem:z"
       - "openc3-grafana-v:/var/lib/grafana"
       - "./openc3-enterprise-grafana/grafana.ini:/etc/grafana/grafana.ini:z"
       - "./openc3-enterprise-grafana/cosmos.yaml:/etc/grafana/provisioning/datasources/cosmos.yaml:z"

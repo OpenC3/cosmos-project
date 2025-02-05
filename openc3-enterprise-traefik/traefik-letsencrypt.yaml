@@ -60,11 +60,27 @@ http:
         replacement: "$1.html"
   routers:
     # Note: Priorities control router check order with highest priority evaluated first
+    # Route to the openc3 cmd/tlm api websockets
+    api-cable-router:
+      rule: PathPrefix(`/openc3-api/cable`)
+      service: service-api-cable
+      priority: 13
+      tls:
+        certResolver: myresolver
+        domains:
+          - main: "mydomain.com"
+    # Route to the openc3 script api websockets
+    script-cable-router:
+      rule: PathPrefix(`/script-api/cable`)
+      service: service-script-cable
+      priority: 12
+      tls:
+        certResolver: myresolver
+        domains:
+          - main: "mydomain.com"
     # Route to metrics
     metrics-router:
       rule: PathPrefix(`/metrics`)
-      middlewares:
-        - "sslHeaders"
       service: service-metrics
       priority: 11
       tls:
@@ -188,6 +204,18 @@ http:
         domains:
           - main: "mydomain.com"
   services:
+    # The OpenC3 cmd/tlm api cable service
+    service-api-cable:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "http://openc3-cosmos-cmd-tlm-api:3901"
+    # The OpenC3 script api cable service
+    service-script-cable:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "http://openc3-cosmos-script-runner-api:3902"
     # The Metrics service
     service-metrics:
       loadBalancer:
@@ -197,7 +225,7 @@ http:
     # The Keycloak service
     service-keycloak:
       loadBalancer:
-        passHostHeader: false
+        passHostHeader: true
         servers:
           - url: "http://openc3-keycloak:8080"
     # The OpenC3 cmd/tlm api service
