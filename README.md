@@ -20,6 +20,10 @@ Installing OpenC3 COSMOS Enterprise is very similar to installing OpenC3 COSMOS.
         $ echo $GITHUB_PAT | docker login ghcr.io -u USERNAME --password-stdin
         > Login Succeeded
 
+or on Windows:
+
+         echo %GITHUB_PAT% | docker login ghcr.io -u USERNAME --password-stdin
+
 1.  Once you've seen "Login Succeeded", you should be good to go for all the scenarios below.
 
 ## Quick Start
