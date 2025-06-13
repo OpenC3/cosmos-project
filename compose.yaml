@@ -149,6 +149,9 @@ services:
     depends_on:
       - "openc3-redis-ephemeral"
     volumes:
+      - "openc3-gems-v:/gems:ro"
+      - "./plugins:/plugins:ro"
+      - "openc3-bucket-v:/data:ro"
       - "./cacert.pem:/devel/cacert.pem:z"
     environment:
       RAILS_ENV: "production"
