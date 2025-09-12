@@ -52,6 +52,7 @@ saveTar() {
   docker pull $repo/$namespace/openc3-enterprise-traefik$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-redis$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-minio$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-tsdb$suffix:$tag
   docker pull $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
@@ -66,6 +67,7 @@ saveTar() {
   docker save $repo/$namespace/openc3-enterprise-traefik$suffix:$tag -o tmp/openc3-enterprise-traefik$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-redis$suffix:$tag -o tmp/openc3-enterprise-redis$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-minio$suffix:$tag -o tmp/openc3-enterprise-minio$suffix-$tag.tar
+  docker save $repo/$namespace/openc3-enterprise-tsdb$suffix:$tag -o tmp/openc3-enterprise-tsdb$suffix-$tag.tar
   docker save $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag -o tmp/openc3-cosmos-enterprise-init$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag -o tmp/openc3-enterprise-keycloak$suffix-$tag.tar
   docker save $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag -o tmp/openc3-enterprise-postgresql$suffix-$tag.tar
@@ -93,6 +95,7 @@ loadTar() {
   docker load -i tmp/openc3-enterprise-traefik$suffix-$tag.tar
   docker load -i tmp/openc3-enterprise-redis$suffix-$tag.tar
   docker load -i tmp/openc3-enterprise-minio$suffix-$tag.tar
+  docker load -i tmp/openc3-enterprise-tsdb$suffix-$tag.tar
   docker load -i tmp/openc3-cosmos-enterprise-init$suffix-$tag.tar
   docker load -i tmp/openc3-enterprise-keycloak$suffix-$tag.tar
   docker load -i tmp/openc3-enterprise-postgresql$suffix-$tag.tar
@@ -135,6 +138,7 @@ tag() {
   docker tag $repo1/$namespace1/openc3-enterprise-traefik$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-traefik$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-enterprise-redis$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-redis$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-enterprise-minio$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-minio$suffix:$tag2
+  docker tag $repo1/$namespace1/openc3-enterprise-tsdb$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-tsdb$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-cosmos-enterprise-init$suffix:$tag1 $repo2/$namespace2/openc3-cosmos-enterprise-init$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-enterprise-keycloak$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-keycloak$suffix:$tag2
   docker tag $repo1/$namespace1/openc3-enterprise-postgresql$suffix:$tag1 $repo2/$namespace2/openc3-enterprise-postgresql$suffix:$tag2
@@ -166,6 +170,7 @@ push() {
   docker push $repo/$namespace/openc3-enterprise-traefik$suffix:$tag
   docker push $repo/$namespace/openc3-enterprise-redis$suffix:$tag
   docker push $repo/$namespace/openc3-enterprise-minio$suffix:$tag
+  docker push $repo/$namespace/openc3-enterprise-tsdb$suffix:$tag
   docker push $repo/$namespace/openc3-cosmos-enterprise-init$suffix:$tag
   docker push $repo/$namespace/openc3-enterprise-keycloak$suffix:$tag
   docker push $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
