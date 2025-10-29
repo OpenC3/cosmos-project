@@ -19,11 +19,11 @@ REM Check if arguments are provided
 if "%1"=="" goto usage
 
 REM Setup the 'cosmos' remote if it doesn't exist
-REM This allows us to pull the latest cosmos-project updates
+REM This allows us to pull the latest cosmos-enterprise-project updates
 git remote -v | findstr /b "cosmos " >nul 2>&1
 if %errorlevel% neq 0 (
     echo Adding 'cosmos' remote to the current git repository.
-    git remote add cosmos https://github.com/OpenC3/cosmos-project.git
+    git remote add cosmos https://github.com/OpenC3/cosmos-enterprise-project.git
 )
 
 REM Fetch the latest changes from the 'cosmos' remote
