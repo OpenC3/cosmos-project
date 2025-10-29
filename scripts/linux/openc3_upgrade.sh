@@ -20,10 +20,10 @@ if [ "$#" -eq 0 ]; then
 fi
 
 # Setup the 'cosmos' remote if it doesn't exist
-# This allows us to pull the latest cosmos-project updates
+# This allows us to pull the latest cosmos-enterprise-project updates
 if ! git remote -v | grep -q '^cosmos[[:space:]]'; then
   echo "Adding 'cosmos' remote to the current git repository."
-  git remote add cosmos https://github.com/OpenC3/cosmos-project.git
+  git remote add cosmos https://github.com/OpenC3/cosmos-enterprise-project.git
 fi
 
 # Fetch the latest changes from the 'cosmos' remote
