@@ -160,7 +160,7 @@ Warning: This is not recommended except for temporary testing on a local network
 2. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
    2. On Windows: openc3.bat run
-3. In the Chrome Browser go to: chrome://flags/#unsafely-treat-insecure-origin-as-secure
+3. In the Chrome Browser go to: chrome://flags/#unsafely-treat-insecure-origin-as-secure or Edge go to: edge://flags/#unsafely-treat-insecure-origin-as-secure
    1. Add your `http://<Your IP Address>:2900`
    2. Enable the Setting
    3. Completely restart Chrome. On MacOS make sure the dot below the icon in chrome is gone by long pressing the icon and choosing Quit.
