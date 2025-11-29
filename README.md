@@ -4,7 +4,7 @@ This git repo is used as a starting point for running and configuring OpenC3 COS
 
 ## Prerequisites
 
-Installing OpenC3 COSMOS Enterprise is very similar to installing OpenC3 COSMOS. The Enterprise containers are stored here as [Packages](https://github.com/orgs/OpenC3/packages?repo_name=openc3-cosmos-enterprise) rather than on Docker Hub. Follow these instructions to pull and run the containers:
+Installing OpenC3 COSMOS Enterprise is very similar to installing OpenC3 COSMOS. The Enterprise containers are stored here as [Packages](https://github.com/orgs/OpenC3/packages?repo_name=openc3-cosmos-enterprise) rather than on Docker Hub. Cloning the Enterprise Github repositories and accessing the Enterprise Docker containers requires a Github Personal Access Token. Note: The user account creating the token has to have been granted access by [OpenC3 Support](email:support@openc3.com) before the token will work on OpenC3 Repos.
 
 1.  Create a [Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token). Make sure to click the "repo" box and the "read:packages" box.
 
@@ -26,14 +26,20 @@ or on Windows:
 ## Quick Start
 
 1. git clone https://github.com/openc3/cosmos-enterprise-project.git cosmos-myprojectname
-2. Edit .env and change OPENC3_ENTERPRISE_TAG to the specific version you would like to run (ie. OPENC3_ENTERPRISE_TAG=5.0.8)
-   1. This will allow you to upgrade versions when you choose rather than following latest
+2. Checkout the version tag you want.
+   ```
+   git checkout v6.9.1
+   ```
 3. Start OpenC3 COSMOS
-   1. On Linux/Mac: ./openc3.sh run
-   2. On Windows: openc3.bat run
+   - On Linux/Mac: ./openc3.sh run
+   - On Windows: openc3.bat run
 4. After approximately 2 minutes, open a web browser to http://localhost:2900/auth/
-   1. If you run "docker ps", you can watch until the openc3-cosmos-enterprise-init container completes, at which point the system should be fully configured and ready to use.
-5. IMPORTANT: You must configure Keycloak before accessing http://localhost:2900 to get to the main OpenC3 COSMOS app will work (you'll just see a blank blue page until you do this) - Please follow the Keycloak documentation in our [User's Manual](https://github.com/OpenC3/cosmos-enterprise/blob/main/docs/OpenC3%20COSMOS%20Enterprise%20User's%20Manual.pdf)
+   - If you run "docker ps", you can watch until the openc3-cosmos-enterprise-init container completes, at which point the system should be fully configured and ready to use.
+5. Start using COSMOS Enterprise with the built-in users: admin, operator, viewer, approver.
+
+> [!IMPORTANT]
+> Before exposing COSMOS to the network please read the [Docker Compose Security](./DockerComposeSecurity.md) document.
+>
 
 ## Run without the Demo project
 
@@ -42,25 +48,23 @@ or on Windows:
 
 ## Upgrade to a Specific Version
 
-1. Stop OpenC3
-   1. On Linux/Mac: ./openc3.sh stop
-   2. On Windows: openc3.bat stop
-2. Edit .env and change OPENC3_ENTERPRISE_TAG to the specific version you would like to run (ie. OPENC3_ENTERPRISE_TAG=5.3.0)
-3. Start OpenC3
-   1. On Linux/Mac: ./openc3.sh run
-   2. On Windows: openc3.bat run
+See [Upgrading](https://docs.openc3.com/docs/getting-started/upgrading) for more information.
 
-NOTE: Downgrades are not necessarily supported. When upgrading COSMOS we need to upgrade databases and sometimes migrate internal data structures. While we perform a full regression test on every release, we recommend upgrading an individual machine with your specific plugins and do local testing before rolling out the upgrade to your production system.
+1. Stop OpenC3
+   - On Linux/Mac: `./openc3.sh stop`
+   - On Windows: `openc3.bat stop`
+2. Upgrade to the requested version
+   - On Linux/Mac: `./openc3.sh upgrade v6.9.2`
+   - On Windows: `openc3.bat ugprade v6.9.2`
+3. Start OpenC3
+   - On Linux/Mac: `./openc3.sh run`
+   - On Windows: `openc3.bat run`
 
 ## Change all default credentials and secrets
 
 1. Edit .env and change:
    1. SECRET_KEY_BASE
    2. OPENC3_SERVICE_PASSWORD
-   3. OPENC3_REDIS_PASSWORD
-   4. OPENC3_BUCKET_PASSWORD
-   5. OPENC3_SR_REDIS_PASSWORD
-   6. OPENC3_SR_BUCKET_PASSWORD
 2. Edit ./openc3-enterprise-redis/users.acl and change the password for each account. Note passwords for openc3/scriptrunner must match the REDIS passwords in the .env file:
    1. openc3
    2. admin
@@ -81,7 +85,7 @@ Important: Before exposing OpenC3 COSMOS to any network, even a local network, m
 
 We support four different configurations for COSMOS networking:
 
-1. Only accessible from localhost - **default development configuration** - great for single terminal access)
+1. Only accessible from localhost - **default development configuration** - great for single terminal access
 2. Open to the network with user provided SSL certificates - **recommended production configuration**
 3. Open to the network using Let's Encrypt generated SSL certificates - **requires the server being available on the public internet - generally not recommended**
 4. Open to the network without encryption - **Insecure and will expose passwords!!!** - Also newer Keycloak releases are becoming increasingly unsupportative of this configuration. This may be dropped in the future.
@@ -105,22 +109,22 @@ Note: For local testing you can use mkcert to make certificates. In general you 
 Using mkcert:
 
 1. Install mkcert (brew install mkcert on MacOs)
-2. mkcert -install
-3. mkcert "your ip or domain name here"
-4. cat "`mkcert -CAROOT`"/rootCA.pem >> cacert.pem
-5. The previous step will add the local certificate authority to your cacert.pem file so that COSMOS will accept it as not self-signed.
+1. mkcert -install
+1. mkcert "your ip or domain name here"
+1. cat "`mkcert -CAROOT`"/rootCA.pem >> cacert.pem
+1. The previous step will add the local certificate authority to your cacert.pem file so that COSMOS will accept it as not self-signed.
 
 You now have certificates to test with.
 
 1. Copy your public SSL certicate to ./openc3-enterprise-traefik/cert.crt
 2. Copy your private SSL certicate to ./openc3-enterprise-traefik/cert.key
 3. Edit compose.yaml
-   1. Comment out this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z"`
-   2. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik-ssl.yaml:/etc/traefik/traefik.yaml"`
-   3. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/cert.key:/etc/traefik/cert.key"`
-   4. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/cert.crt:/etc/traefik/cert.crt"`
-   5. Modify this openc3-traefik line to remove the ip address and modify the first port number if desired **(Note: leave the last :2900)**: `- "127.0.0.1:2900:2900"`
-   6. Modify this openc3-traefik line to remove the ip address and modify the first port number if desired **(Note: leave the last :2943)**: `- "127.0.0.1:2943:2943"`
+   1. Comment out this openc3-traefik line: `./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z`
+   2. Uncomment this openc3-traefik line: `./openc3-enterprise-traefik/traefik-ssl.yaml:/etc/traefik/traefik.yaml`
+   3. Uncomment this openc3-traefik line: `./openc3-enterprise-traefik/cert.key:/etc/traefik/cert.key`
+   4. Uncomment this openc3-traefik line: `./openc3-enterprise-traefik/cert.crt:/etc/traefik/cert.crt`
+   5. Modify this openc3-traefik line to remove the ip address and modify the first port number if desired **(Note: leave the last :2900)**: `127.0.0.1:2900:2900`
+   6. Modify this openc3-traefik line to remove the ip address and modify the first port number if desired **(Note: leave the last :2943)**: `127.0.0.1:2943:2943`
 4. Edit ./openc3-enterprise-traefik/traefik-ssl.yaml
    1. Update line 22 to your domain: - main: "mydomain.com" # Update with your domain
 5. Start OpenC3
@@ -132,16 +136,16 @@ You now have certificates to test with.
 
 ### Open to the network using a global certificate from Let's Encrypt
 
-Warning: These directions only work when exposing OpenC3 COSMOS to the internet. Make sure you understand the risks and have properly configured your server settings and firewall.
+Warning: These directions only work when exposing COSMOS Enterprise to the internet. Make sure you understand the risks and have properly configured your server settings and firewall.
 
 1. Make sure that your public DNS settings are mapping your domain name to your server
 2. Edit compose.yaml
-   1. Comment out this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z"`
-   2. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik-letsencrypt.yaml:/etc/traefik/traefik.yaml"`
-   3. Comment out this openc3-traefik line: `- "127.0.0.1:2900:2900"`
-   4. Comment out this openc3-traefik line: `- "127.0.0.1:2943:2943"`
-   5. Uncomment out this openc3-traefik line: `- "80:2900"`
-   6. Uncomment out this openc3-traefik line: `- "443:2943"`
+   1. Comment out this openc3-traefik line: `./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z`
+   2. Uncomment this openc3-traefik line: `./openc3-enterprise-traefik/traefik-letsencrypt.yaml:/etc/traefik/traefik.yaml`
+   3. Comment out this openc3-traefik line: `127.0.0.1:2900:2900`
+   4. Comment out this openc3-traefik line: `127.0.0.1:2943:2943`
+   5. Uncomment out this openc3-traefik line: `80:2900`
+   6. Uncomment out this openc3-traefik line: `443:2943`
 3. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
    2. On Windows: openc3.bat run
@@ -154,9 +158,9 @@ Warning: These directions only work when exposing OpenC3 COSMOS to the internet.
 Warning: This is not recommended except for temporary testing on a local network. This will send plain text passwords over the network!
 
 1. Edit compose.yaml
-   1. Comment out this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z"`
-   2. Uncomment this openc3-traefik line: `- "./openc3-enterprise-traefik/traefik-allow-http.yaml:/etc/traefik/traefik.yaml"`
-   3. Modify this openc3-traefik line to remove the ip address and optionally modify the first port number if desired **(Note: leave the last :2900)**: `- "127.0.0.1:2900:2900"`
+   1. Comment out this openc3-traefik line: `./openc3-enterprise-traefik/traefik.yaml:/etc/traefik/traefik.yaml:z`
+   2. Uncomment this openc3-traefik line: `./openc3-enterprise-traefik/traefik-allow-http.yaml:/etc/traefik/traefik.yaml`
+   3. Modify this openc3-traefik line to remove the ip address and optionally modify the first port number if desired **(Note: leave the last :2900)**: `127.0.0.1:2900:2900`
 2. Start OpenC3
    1. On Linux/Mac: ./openc3.sh run
    2. On Windows: openc3.bat run
