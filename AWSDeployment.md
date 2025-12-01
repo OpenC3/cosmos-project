@@ -41,7 +41,7 @@ You will want to change the `cosmosDomain` again and potentially the registry bu
 
 ### openc3
 
-Next examine the openc3 values at https://github.com/OpenC3/cosmos-enterprise/blob/main/openc3-helm/openc3/ci/aws-values.yaml or https://github.com/OpenC3/cosmos-enterprise/blob/main/openc3-helm/openc3/ci/aws-gov-values.yaml.
+Next examine the openc3 values at https://github.com/OpenC3/cosmos-enterprise/blob/main/openc3-helm/openc3/ci/aws-values.yaml.
 
 You will want to change the `cosmosDomain` again and potentially the registry. You also need to update the bucket names, `cloud:aws`, `serviceAccount:annotations`, `aws:certArn`, and grafana and keycloak URLs to match your domain.
 
@@ -51,4 +51,4 @@ Follow the instructions in the [Helm README](https://github.com/OpenC3/cosmos-en
 
 Once everything has been deployed and the pods are running, go to AWS EC2 Load Balancers. You will see that the helm deployment has created a Load Balancer called `cosmos-lb`. Copy the DNS name and go back to your DNS settings to create a CNAME record that points from your domain (aws.openc3.com in this example) to the Load Balancer DNS name.
 
-You can now load your domain (https://<DOMAIN>/auth/admin/master/console) and start [configuring Keycloak](KeycloakConfiguration.md).
+You can now load your domain (https://\<DOMAIN\>/auth/admin/master/console) and start [configuring Keycloak](KeycloakConfiguration.md).
