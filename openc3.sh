@@ -27,12 +27,12 @@ find_script() {
 
 export DOCKER_COMPOSE_COMMAND="docker compose"
 ${DOCKER_COMPOSE_COMMAND} version &> /dev/null
-if [ "$?" -ne 0 ]; then
+if [[ "$?" -ne 0 ]]; then
   export DOCKER_COMPOSE_COMMAND="docker-compose"
 fi
 
 docker info | grep -e "rootless$" -e "rootless: true"
-if [ "$?" -ne 0 ]; then
+if [[ "$?" -ne 0 ]]; then
   export OPENC3_ROOTFUL=1
   export OPENC3_USER_ID=`id -u`
   export OPENC3_GROUP_ID=`id -g`
@@ -44,61 +44,68 @@ fi
 
 # Detect if this is a development (build) environment or runtime environment
 # by checking for compose-build.yaml
-if [ -f "$(dirname -- "$0")/compose-build.yaml" ]; then
+if [[ -f "$(dirname -- "$0")/compose-build.yaml" ]]; then
   export OPENC3_DEVEL=1
 else
   export OPENC3_DEVEL=0
 fi
 
 # Detect if this is enterprise by checking for enterprise-specific services
-if [ -f "$(dirname -- "$0")/compose-build.yaml" ] && grep -q "openc3-enterprise-gem" "$(dirname -- "$0")/compose-build.yaml" 2>/dev/null; then
+if [[ -f "$(dirname -- "$0")/compose-build.yaml" ]] && grep -q "openc3-enterprise-gem" "$(dirname -- "$0")/compose-build.yaml" 2>/dev/null; then
   export OPENC3_ENTERPRISE=1
-elif [ -f "$(dirname -- "$0")/compose.yaml" ] && grep -q "openc3-metrics" "$(dirname -- "$0")/compose.yaml" 2>/dev/null; then
+elif [[ -f "$(dirname -- "$0")/compose.yaml" ]] && grep -q "openc3-metrics" "$(dirname -- "$0")/compose.yaml" 2>/dev/null; then
   export OPENC3_ENTERPRISE=1
 else
   export OPENC3_ENTERPRISE=0
 fi
 
+# Set display name based on enterprise flag
+if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
+  export COSMOS_NAME="COSMOS Enterprise"
+else
+  export COSMOS_NAME="COSMOS Core"
+fi
+
 set -e
 
 usage() {
-  if [ "$OPENC3_DEVEL" -eq 1 ] && [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
+  if [[ "$OPENC3_DEVEL" -eq 1 ]] && [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
     cat >&2 << EOF
-OpenC3 - Command and Control System (Enterprise Development Installation)
+OpenC3 $COSMOS_NAME - Command and Control System (Enterprise Development Installation)
 Usage: $1 COMMAND [OPTIONS]
 
 DESCRIPTION:
-  OpenC3 is a command and control system for embedded systems. This script
+  $COSMOS_NAME is a command and control system for embedded systems. This script
   provides a convenient interface for building, running, testing, and managing
-  OpenC3 in Docker containers.
+  $COSMOS_NAME in Docker containers.
 
   This is an ENTERPRISE DEVELOPMENT installation with source code and build capabilities.
 
 COMMON COMMANDS:
 EOF
-  elif [ "$OPENC3_DEVEL" -eq 1 ]; then
+  elif [[ "$OPENC3_DEVEL" -eq 1 ]]; then
     cat >&2 << EOF
-OpenC3 - Command and Control System (Development Installation)
+OpenC3 $COSMOS_NAME - Command and Control System (Development Installation)
 Usage: $1 COMMAND [OPTIONS]
 
 DESCRIPTION:
-  OpenC3 is a command and control system for embedded systems. This script
+  $COSMOS_NAME is a command and control system for embedded systems. This script
   provides a convenient interface for building, running, testing, and managing
-  OpenC3 in Docker containers.
+  $COSMOS_NAME in Docker containers.
 
   This is a DEVELOPMENT installation with source code and build capabilities.
 
 COMMON COMMANDS:
 EOF
-  elif [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
+  elif [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
     cat >&2 << EOF
-OpenC3 - Command and Control System (Enterprise Runtime-Only Installation)
+OpenC3 $COSMOS_NAME - Command and Control System (Enterprise Runtime-Only Installation)
 Usage: $1 COMMAND [OPTIONS]
 
 DESCRIPTION:
-  OpenC3 is a command and control system for embedded systems. This script
+  $COSMOS_NAME is a command and control system for embedded systems. This script
   provides a convenient interface for running, testing, and managing
-  OpenC3 in Docker containers.
+  $COSMOS_NAME in Docker containers.
 
   This is an ENTERPRISE RUNTIME-ONLY installation using pre-built images.
 
@@ -106,54 +113,54 @@ COMMON COMMANDS:
 EOF
   else
     cat >&2 << EOF
-OpenC3 - Command and Control System (Runtime-Only Installation)
+OpenC3 $COSMOS_NAME - Command and Control System (Runtime-Only Installation)
 Usage: $1 COMMAND [OPTIONS]
 
 DESCRIPTION:
-  OpenC3 is a command and control system for embedded systems. This script
+  $COSMOS_NAME is a command and control system for embedded systems. This script
   provides a convenient interface for running, testing, and managing
-  OpenC3 in Docker containers.
+  $COSMOS_NAME in Docker containers.
 
   This is a RUNTIME-ONLY installation using pre-built images.
 
 COMMON COMMANDS:
 EOF
   fi
-  if [ "$OPENC3_DEVEL" -eq 1 ]; then
+  if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
     cat >&2 << EOF
-  start                 Build and run OpenC3 (equivalent to: build + run)
-                        This is the typical command to get OpenC3 running.
+  start                 Build and run $COSMOS_NAME (equivalent to: build + run)
+                        This is the typical command to get $COSMOS_NAME running.
 
 EOF
   else
     cat >&2 << EOF
-  run                   Start OpenC3 containers
+  run                   Start $COSMOS_NAME containers
                         Access at: http://localhost:2900
 
 EOF
   fi
   cat >&2 << EOF
-  stop                  Stop all running OpenC3 containers gracefully
+  stop                  Stop all running $COSMOS_NAME containers gracefully
                         Allows containers to shutdown cleanly.
 
-  cli [COMMAND]         Run OpenC3 CLI commands in a container
+  cli [COMMAND]         Run $COSMOS_NAME CLI commands in a container
                         Use 'cli help' for available commands
                         Use 'cli --help' for Docker wrapper info
                         Examples:
                           $1 cli generate plugin MyPlugin
                           $1 cli validate myplugin.gem
 
-  cliroot [COMMAND]     Run OpenC3 CLI commands as root user
+  cliroot [COMMAND]     Run $COSMOS_NAME CLI commands as root user
                         Same as 'cli' but with root privileges
 
 EOF
-  if [ "$OPENC3_DEVEL" -eq 1 ]; then
+  if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
     cat >&2 << EOF
 DEVELOPMENT COMMANDS:
-  build                 Build all OpenC3 Docker containers from source
+  build                 Build all $COSMOS_NAME Docker containers from source
                         Required before first run or after code changes.
 
-  run                   Start OpenC3 containers in detached mode
+  run                   Start $COSMOS_NAME containers in detached mode
                         Access at: http://localhost:2900
 
 EOF
@@ -166,9 +173,9 @@ EOF
                         Use '$1 util' to see available utilities.
 
 EOF
-  if [ "$OPENC3_DEVEL" -eq 0 ]; then
+  if [[ "$OPENC3_DEVEL" -eq 0 ]]; then
     cat >&2 << EOF
-  upgrade               Upgrade OpenC3 to latest version
+  upgrade               Upgrade $COSMOS_NAME to latest version
                         Downloads and installs latest release.
 
 EOF
@@ -176,13 +183,13 @@ EOF
   cat >&2 << EOF
 CLEANUP:
   cleanup [OPTIONS]     Remove Docker volumes and data
-                        WARNING: This deletes all OpenC3 data!
+                        WARNING: This deletes all $COSMOS_NAME data!
                         Options:
                           local  - Also remove local plugin files
                           force  - Skip confirmation prompt
 
 EOF
-  if [ "$OPENC3_DEVEL" -eq 1 ]; then
+  if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
     cat >&2 << EOF
 REDHAT:
   start-ubi             Build and run with Red Hat UBI images
@@ -195,7 +202,7 @@ EOF
   cat >&2 << EOF
 GETTING STARTED:
   1. First time setup:     $1 start
-  2. Access OpenC3:        http://localhost:2900
+  2. Access COSMOS:        http://localhost:2900
   3. Stop when done:       $1 stop
   4. Remove everything:    $1 cleanup
 
@@ -210,27 +217,27 @@ EOF
   exit 1
 }
 
-if [ "$#" -eq 0 ]; then
+if [[ "$#" -eq 0 ]]; then
   usage $0
 fi
 
 # Check for help flag
-if [ "$1" == "--help" ] || [ "$1" == "-h" ]; then
+if [[ "$1" == "--help" ]] || [[ "$1" == "-h" ]]; then
   usage $0
 fi
 
 check_root() {
-  if [ "$(id -u)" -eq 0 ]; then
-    echo "WARNING: COSMOS should not be run as the root user, as permissions for Local Mode will be affected. Do not use sudo when running COSMOS. See more: https://docs.openc3.com/docs/guides/local-mode"
+  if [[ "$(id -u)" -eq 0 ]]; then
+    echo "WARNING: $COSMOS_NAME should not be run as the root user, as permissions for Local Mode will be affected. Do not use sudo when running $COSMOS_NAME. See more: https://docs.openc3.com/docs/guides/local-mode"
   fi
 }
 
 case $1 in
   cli )
-    if [ "$2" == "--wrapper-help" ] || [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--wrapper-help" ]] || [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 cli [COMMAND] [OPTIONS]"
       echo ""
-      echo "Run OpenC3 CLI commands inside a Docker container as the default user."
+      echo "Run $COSMOS_NAME CLI commands inside a Docker container as the default user."
       echo ""
       echo "What this wrapper does:"
       echo "  - Starts a temporary Docker container (removed after use)"
@@ -240,7 +247,7 @@ case $1 in
       echo ""
       echo "Prerequisites:"
       echo "  - Containers must be built first: $0 build"
-      echo "  - .env file must exist in the OpenC3 directory"
+      echo "  - .env file must exist in the $COSMOS_NAME directory"
       echo ""
       echo "Common commands:"
       echo "  $0 cli help                           Show CLI command help"
@@ -265,23 +272,24 @@ case $1 in
     # Use ENV_FILE if set, otherwise default to .env
     set -a
     . "$(dirname -- "$0")/${ENV_FILE:-.env}"
-    # Start (and remove when done --rm) the openc3-cosmos-cmd-tlm-api container with the current working directory
+    # Start (and remove when done --rm) the cmd-tlm-api container with the current working directory
     # mapped as volume (-v) /openc3/local and container working directory (-w) also set to /openc3/local.
     # This allows tools running in the container to have a consistent path to the current working directory.
     # Run the command "ruby /openc3/bin/openc3cli" with all parameters starting at 2 since the first is 'openc3'
-    args=`echo $@ | { read _ args; echo $args; }`
-    if [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_USER=$OPENC3_API_USER -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli $args
+    # Shift off the first argument (script name) to get CLI args
+    shift
+    if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_USER=$OPENC3_API_USER -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli "$@"
     else
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli $args
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli "$@"
     fi
     set +a
     ;;
   cliroot )
-    if [ "$2" == "--wrapper-help" ] || [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--wrapper-help" ]] || [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 cliroot [COMMAND] [OPTIONS]"
       echo ""
-      echo "Run OpenC3 CLI commands inside a Docker container as root user."
+      echo "Run $COSMOS_NAME CLI commands inside a Docker container as root user."
       echo ""
       echo "This is the same as 'cli' but runs as root instead of the default user."
       echo "Use this when you need elevated privileges inside the container."
@@ -295,7 +303,7 @@ case $1 in
       echo ""
       echo "Prerequisites:"
       echo "  - Containers must be built first: $0 build"
-      echo "  - .env file must exist in the OpenC3 directory"
+      echo "  - .env file must exist in the $COSMOS_NAME directory"
       echo ""
       echo "Common commands:"
       echo "  $0 cliroot help                       Show CLI command help"
@@ -317,31 +325,36 @@ case $1 in
     set -a
     . "$(dirname -- "$0")/${ENV_FILE:-.env}"
     # Same as cli but run as root user
-    args=`echo $@ | { read _ args; echo $args; }`
-    if [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm --user=root -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_USER=$OPENC3_API_USER -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli $args
+    # Note: The service name is always openc3-cosmos-cmd-tlm-api; compose.yaml pulls the correct image
+    # (enterprise or non-enterprise) based on environment variables.
+    # Shift off the first argument (script name) to get CLI args
+    shift
+    if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm --user=root -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_USER=$OPENC3_API_USER -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli "$@"
     else
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm --user=root -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli $args
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" run -it --rm --user=root -v `pwd`:/openc3/local:z -w /openc3/local -e OPENC3_API_PASSWORD=$OPENC3_API_PASSWORD --no-deps openc3-cosmos-cmd-tlm-api ruby /openc3/bin/openc3cli "$@"
     fi
     set +a
     ;;
   start )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
-      if [ "$OPENC3_DEVEL" -eq 1 ]; then
-        echo "Usage: $0 start"
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
+      if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
+        echo "Usage: $0 start [BUILD_FLAGS...]"
         echo ""
-        echo "Build and run OpenC3 containers."
+        echo "Build and run $COSMOS_NAME containers."
         echo ""
         echo "This command:"
-        echo "  1. Builds all OpenC3 containers (equivalent to 'openc3.sh build')"
+        echo "  1. Builds all $COSMOS_NAME containers (equivalent to 'openc3.sh build')"
         echo "  2. Starts all containers (equivalent to 'openc3.sh run')"
         echo ""
         echo "Options:"
-        echo "  -h, --help    Show this help message"
+        echo "  -h, --help       Show this help message"
+        echo "  BUILD_FLAGS      Additional flags to pass to docker compose build"
+        echo "                   (e.g., --no-cache, --pull)"
       else
         echo "Usage: $0 start"
         echo ""
-        echo "Start OpenC3 containers."
+        echo "Start $COSMOS_NAME containers."
         echo ""
         echo "This is an alias for 'run' command in runtime-only installations."
         echo ""
@@ -350,30 +363,32 @@ case $1 in
       fi
       exit 0
     fi
-    if [ "$OPENC3_DEVEL" -eq 1 ]; then
-      "$0" build
+    if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
+      "$0" build "${@:2}"
       "$0" run
     else
       "$0" run
     fi
     ;;
   start-ubi )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
-      if [ "$OPENC3_DEVEL" -eq 1 ]; then
-        echo "Usage: $0 start-ubi"
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
+      if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
+        echo "Usage: $0 start-ubi [BUILD_FLAGS...]"
         echo ""
-        echo "Build and run OpenC3 UBI containers."
+        echo "Build and run $COSMOS_NAME UBI containers."
         echo ""
         echo "This command:"
-        echo "  1. Builds all OpenC3 UBI containers (equivalent to 'openc3.sh build-ubi')"
+        echo "  1. Builds all $COSMOS_NAME UBI containers (equivalent to 'openc3.sh build-ubi')"
         echo "  2. Starts all UBI containers (equivalent to 'openc3.sh run-ubi')"
         echo ""
         echo "Options:"
-        echo "  -h, --help    Show this help message"
+        echo "  -h, --help       Show this help message"
+        echo "  BUILD_FLAGS      Additional flags to pass to docker compose build"
+        echo "                   (e.g., --no-cache, --pull)"
       else
         echo "Usage: $0 start-ubi"
         echo ""
-        echo "Run all OpenC3 UBI containers in detached mode."
+        echo "Run all $COSMOS_NAME UBI containers in detached mode."
         echo ""
         echo "This is an alias for 'run-ubi' command."
         echo ""
@@ -382,20 +397,20 @@ case $1 in
       fi
       exit 0
     fi
-    if [ "$OPENC3_DEVEL" -eq 1 ]; then
-      "$0" build-ubi
+    if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
+      "$0" build-ubi "${@:2}"
       "$0" run-ubi
     else
       "$0" run-ubi
     fi
     ;;
   stop )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 stop"
       echo ""
-      echo "Stop all OpenC3 containers gracefully."
+      echo "Stop all $COSMOS_NAME containers gracefully."
       echo ""
-      if [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
+      if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
         echo "This command:"
         echo "  1. Stops operator, script-runner-api, cmd-tlm-api, and metrics containers"
         echo "  2. Waits 5 seconds"
@@ -414,19 +429,19 @@ case $1 in
     ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" stop openc3-operator
     ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" stop openc3-cosmos-script-runner-api
     ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" stop openc3-cosmos-cmd-tlm-api
-    if [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
+    if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
       ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" stop openc3-metrics
     fi
     sleep 5
     ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" down -t 30
     ;;
   cleanup )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 cleanup [local] [force]"
       echo ""
-      echo "Remove all OpenC3 docker volumes and data."
+      echo "Remove all $COSMOS_NAME docker volumes and data."
       echo ""
-      echo "WARNING: This is a destructive operation that removes ALL COSMOS data!"
+      echo "WARNING: This is a destructive operation that removes ALL $COSMOS_NAME data!"
       echo ""
       echo "Arguments:"
       echo "  local    Also remove local plugin files in plugins/DEFAULT/"
@@ -443,11 +458,11 @@ case $1 in
       exit 0
     fi
     # They can specify 'cleanup force' or 'cleanup local force'
-    if [ "$2" == "force" ] || [ "$3" == "force" ]
+    if [[ "$2" == "force" ]] || [[ "$3" == "force" ]]
     then
       ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" down -t 30 -v
     else
-      echo "Are you sure? Cleanup removes ALL docker volumes and all COSMOS data! (1-Yes / 2-No)"
+      echo "Are you sure? Cleanup removes ALL docker volumes and all $COSMOS_NAME data! (1-Yes / 2-No)"
       select yn in "Yes" "No"; do
         case $yn in
           Yes ) ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" down -t 30 -v; break;;
@@ -455,7 +470,7 @@ case $1 in
         esac
       done
     fi
-    if [ "$2" == "local" ]
+    if [[ "$2" == "local" ]]
     then
       cd "$(dirname -- "$0")/plugins/DEFAULT"
       ls | grep -xv "README.md" | xargs rm -r
@@ -463,17 +478,17 @@ case $1 in
     fi
     ;;
   build )
-    if [ "$OPENC3_DEVEL" -eq 0 ]; then
+    if [[ "$OPENC3_DEVEL" -eq 0 ]]; then
       echo "Error: 'build' command is only available in development environments"
       echo "This appears to be a runtime-only installation."
       exit 1
     fi
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
-      echo "Usage: $0 build"
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
+      echo "Usage: $0 build [BUILD_FLAGS...]"
       echo ""
-      echo "Build all OpenC3 docker containers."
+      echo "Build all $COSMOS_NAME docker containers."
       echo ""
-      if [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
+      if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
         echo "This command:"
         echo "  1. Runs setup to download certificates"
         echo "  2. Builds openc3-enterprise-gem image"
@@ -488,7 +503,14 @@ case $1 in
       fi
       echo ""
       echo "Options:"
-      echo "  -h, --help    Show this help message"
+      echo "  -h, --help       Show this help message"
+      echo "  BUILD_FLAGS      Additional flags to pass to docker compose build"
+      echo "                   (e.g., --no-cache, --pull, --progress=plain)"
+      echo ""
+      echo "Examples:"
+      echo "  $0 build                 # Build with cache"
+      echo "  $0 build --no-cache      # Build without using cache"
+      echo "  $0 build --pull          # Always pull newer base images"
       exit 0
     fi
     # Change to cosmos directory since openc3_setup.sh uses relative paths
@@ -497,25 +519,27 @@ case $1 in
     # Handle restrictive umasks - Built files need to be world readable
     umask 0022
     chmod -R +r "$(dirname -- "$0")"
-    if [ "$OPENC3_ENTERPRISE" -eq 1 ]; then
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build openc3-enterprise-gem
+    # Collect any additional build flags from arguments (skip first arg which is "build")
+    BUILD_FLAGS="${@:2}"
+    if [[ "$OPENC3_ENTERPRISE" -eq 1 ]]; then
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build $BUILD_FLAGS openc3-enterprise-gem
     else
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build openc3-ruby
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build openc3-base
-      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build openc3-node
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build $BUILD_FLAGS openc3-ruby
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build $BUILD_FLAGS openc3-base
+      ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build $BUILD_FLAGS openc3-node
     fi
-    ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build
+    ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" -f "$(dirname -- "$0")/compose-build.yaml" build $BUILD_FLAGS
     ;;
   build-ubi )
-    if [ "$OPENC3_DEVEL" -eq 0 ]; then
+    if [[ "$OPENC3_DEVEL" -eq 0 ]]; then
       echo "Error: 'build-ubi' command is only available in development environments"
       echo "This appears to be a runtime-only installation."
       exit 1
     fi
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 build-ubi [IMAGE_NAME...]"
       echo ""
-      echo "Build OpenC3 UBI (Universal Base Image) containers."
+      echo "Build $COSMOS_NAME UBI (Universal Base Image) containers."
       echo ""
       echo "This is used for enterprise deployments requiring Red Hat UBI base images,"
       echo "suitable for air-gapped and government environments."
@@ -567,10 +591,10 @@ case $1 in
     set +a
     ;;
   run )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 run"
       echo ""
-      echo "Run all OpenC3 containers in detached mode."
+      echo "Run all $COSMOS_NAME containers in detached mode."
       echo ""
       echo "Containers will start in the background using docker compose up -d."
       echo ""
@@ -579,15 +603,15 @@ case $1 in
       echo "  docker compose logs -f              # Follow all logs"
       echo "  docker compose logs -f SERVICE      # Follow specific service logs"
       echo ""
-      echo "Access OpenC3:"
-      echo "  http://localhost:2900               # OpenC3 web interface"
+      echo "Access $COSMOS_NAME:"
+      echo "  http://localhost:2900               # $COSMOS_NAME web interface"
       echo ""
       echo "Common services:"
       echo "  openc3-operator                     Main orchestration service"
       echo "  openc3-cosmos-cmd-tlm-api          Command/Telemetry API"
       echo "  openc3-cosmos-script-runner-api    Script execution service"
       echo "  openc3-redis                        Redis database"
-      echo "  openc3-minio                        Object storage"
+      echo "  openc3-buckets                           Object storage"
       echo ""
       echo "Options:"
       echo "  -h, --help    Show this help message"
@@ -597,10 +621,10 @@ case $1 in
     ${DOCKER_COMPOSE_COMMAND} -f "$(dirname -- "$0")/compose.yaml" up -d
     ;;
   run-ubi )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]]; then
       echo "Usage: $0 run-ubi"
       echo ""
-      echo "Run all OpenC3 UBI (Universal Base Image) containers in detached mode."
+      echo "Run all $COSMOS_NAME UBI (Universal Base Image) containers in detached mode."
       echo ""
       echo "This uses UBI-based container images and sets UBI-specific configurations:"
       echo "  - Image suffix: -ubi"
@@ -613,15 +637,15 @@ case $1 in
       echo "  docker compose logs -f              # Follow all logs"
       echo "  docker compose logs -f SERVICE      # Follow specific service logs"
       echo ""
-      echo "Access OpenC3:"
-      echo "  http://localhost:2900               # OpenC3 web interface"
+      echo "Access $COSMOS_NAME:"
+      echo "  http://localhost:2900               # $COSMOS_NAME web interface"
       echo ""
       echo "Common services:"
       echo "  openc3-operator                     Main orchestration service"
       echo "  openc3-cosmos-cmd-tlm-api          Command/Telemetry API"
       echo "  openc3-cosmos-script-runner-api    Script execution service"
       echo "  openc3-redis                        Redis database"
-      echo "  openc3-minio                        Object storage"
+      echo "  openc3-buckets                           Object storage"
       echo ""
       echo "Options:"
       echo "  -h, --help    Show this help message"
@@ -632,10 +656,10 @@ case $1 in
     ;;
   test )
     # Check for help at any position
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ] || [ "$#" -eq 1 ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]] || [[ "$#" -eq 1 ]]; then
       echo "Usage: $0 test COMMAND [OPTIONS]"
       echo ""
-      echo "Test OpenC3. This builds OpenC3 and runs the specified test suite."
+      echo "Test $COSMOS_NAME. This builds $COSMOS_NAME and runs the specified test suite."
       echo ""
       echo "Available commands:"
       echo "  rspec                       Run RSpec tests against Ruby code"
@@ -654,7 +678,7 @@ case $1 in
     fi
     # If subcommand has --help or -h, skip setup/build and pass through directly
     for arg in "$@"; do
-      if [ "$arg" == "--help" ] || [ "$arg" == "-h" ]; then
+      if [[ "$arg" == "--help" ]] || [[ "$arg" == "-h" ]]; then
         "$(find_script openc3_test.sh)" "${@:2}"
         exit 0
       fi
@@ -666,7 +690,7 @@ case $1 in
     "$(find_script openc3_test.sh)" "${@:2}"
     ;;
   upgrade )
-    if [ "$OPENC3_DEVEL" -eq 1 ]; then
+    if [[ "$OPENC3_DEVEL" -eq 1 ]]; then
       echo "Error: 'upgrade' command is only available in runtime environments"
       echo "This appears to be a development installation."
       exit 1
@@ -674,10 +698,10 @@ case $1 in
     "$(find_script openc3_upgrade.sh)" "${@:2}"
     ;;
   util )
-    if [ "$2" == "--help" ] || [ "$2" == "-h" ] || [ "$#" -eq 1 ]; then
+    if [[ "$2" == "--help" ]] || [[ "$2" == "-h" ]] || [[ "$#" -eq 1 ]]; then
       echo "Usage: $0 util COMMAND [OPTIONS]"
       echo ""
-      echo "Various OpenC3 utility commands."
+      echo "Various $COSMOS_NAME utility commands."
       echo ""
       echo "Available commands:"
       echo "  encode STRING               Encode a string to base64"

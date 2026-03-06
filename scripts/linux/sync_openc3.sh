@@ -2,12 +2,9 @@
 
 set -e
 
-echo "Usage: scripts/linux/sync_openc3.sh"
-
 cp ../cosmos-enterprise/compose.yaml .
-cp ../cosmos-enterprise/LICENSE.txt .
+cp ../cosmos-enterprise/LICENSE.md .
 cp ../cosmos-enterprise/openc3-enterprise-redis/users.acl openc3-enterprise-redis/.
-cp ../cosmos-enterprise/openc3-enterprise-traefik/traefik-allow-http.yaml openc3-enterprise-traefik/.
 cp ../cosmos-enterprise/openc3-enterprise-traefik/traefik-letsencrypt.yaml openc3-enterprise-traefik/.
 cp ../cosmos-enterprise/openc3-enterprise-traefik/traefik-ssl.yaml openc3-enterprise-traefik/.
 cp ../cosmos-enterprise/openc3-enterprise-traefik/traefik.yaml openc3-enterprise-traefik/.
@@ -21,3 +18,5 @@ cp ../cosmos-enterprise/.env .
 cp ../cosmos-enterprise/openc3.sh .
 cp ../cosmos-enterprise/openc3.bat .
 cp ../cosmos-enterprise/_openc3 .
+
+echo "Copies complete. Edit .env and set OPENC3_TAG and review other changes."
