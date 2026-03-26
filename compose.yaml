@@ -12,6 +12,7 @@
 
 services:
   openc3-buckets:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-buckets${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
@@ -33,21 +34,19 @@ services:
       REQUESTS_CA_BUNDLE: "/devel/cacert.pem"
       NODE_EXTRA_CA_CERTS: "/devel/cacert.pem"
     healthcheck:
-      # Test that S3-compatible storage (versitygw) is responding on port 9000
-      # A 403 Forbidden response means the server is healthy and responding
-      test:
-        [
-          "CMD-SHELL",
-          "wget -O- http://localhost:9000/ 2>&1 | grep -q 'Forbidden' || exit 1",
-        ]
+      # Test that S3-compatible storage (versitygw) is listening on port 9000
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9000 || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
 
   openc3-tsdb:
+    read_only: true
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-tsdb${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
+    platform: "${OPENC3_TSDB_PLATFORM:-}"
     # ports:
+    #   # This gives complete access to the QuestDB instance, which is useful for testing and development.
     #   - "127.0.0.1:9000:9000" # OPENC3_TSDB_INGEST_PORT & QuestDB Console
     #   - "127.0.0.1:9003:9003" # QuestDB health endpoint
     #   # The Postgresql port doesn't typically need to be exposed to the host
@@ -67,6 +66,15 @@ services:
       QDB_PG_PASSWORD: "${OPENC3_TSDB_PASSWORD}"
       QDB_HTTP_USER: "${OPENC3_TSDB_USERNAME}"
       QDB_HTTP_PASSWORD: "${OPENC3_TSDB_PASSWORD}"
+    ulimits:
+      # Set 'nofile' with different soft and hard limits
+      nofile:
+        soft: 1048576
+        hard: 1048576
+      # Set 'memlock' to unlimited using -1
+      memlock:
+        soft: -1
+        hard: -1
     healthcheck:
       # Test that QuestDB can actually execute queries via the REST API
       # This verifies both the HTTP server and the database engine are working
@@ -81,10 +89,11 @@ services:
       start_period: 30s
 
   openc3-redis:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
-      - "openc3-redis-v:${OPENC3_REDIS_VOLUME:-/data}"
+      - "openc3-redis-v:/data"
       - "./cacert.pem:/devel/cacert.pem:z"
       - "./openc3-enterprise-redis/users.acl:/config/users.acl:z"
     restart: "unless-stopped"
@@ -109,10 +118,11 @@ services:
       start_period: 10s
 
   openc3-redis-ephemeral:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-redis${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
-      - "openc3-redis-ephemeral-v:${OPENC3_REDIS_VOLUME:-/data}"
+      - "openc3-redis-ephemeral-v:/data"
       - "./cacert.pem:/devel/cacert.pem:z"
       - "./openc3-enterprise-redis/users.acl:/config/users.acl:z"
     restart: "unless-stopped"
@@ -141,6 +151,7 @@ services:
       start_period: 10s
 
   openc3-cosmos-cmd-tlm-api:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-cmd-tlm-api${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
@@ -149,6 +160,7 @@ services:
       - "openc3-redis-ephemeral"
       - "openc3-buckets"
     volumes:
+      - "openc3-cmd-tlm-api-tmp-v:/tmp"
       - "openc3-gems-v:/gems"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -168,6 +180,7 @@ services:
       - host.docker.internal:host-gateway
 
   openc3-cosmos-script-runner-api:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-script-runner-api${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
@@ -176,6 +189,7 @@ services:
       - "openc3-redis-ephemeral"
       - "openc3-buckets"
     volumes:
+      - "openc3-script-runner-api-tmp-v:/tmp"
       - "openc3-gems-v:/gems:ro"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -190,9 +204,10 @@ services:
       PYTHONUSERBASE: "/gems/python_packages"
       ANYCABLE_REDIS_URL: "redis://${OPENC3_REDIS_USERNAME}:${OPENC3_REDIS_PASSWORD}@${OPENC3_REDIS_HOSTNAME}:${OPENC3_REDIS_PORT}"
     env_file:
-      - ".env"
+      - .env
 
   openc3-metrics:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-metrics${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
@@ -204,6 +219,7 @@ services:
     depends_on:
       - "openc3-redis-ephemeral"
     volumes:
+      - "openc3-metrics-tmp-v:/tmp"
       - "openc3-gems-v:/gems:ro"
       - "./plugins:/plugins:ro"
       - "openc3-object-v:/data:ro"
@@ -211,9 +227,10 @@ services:
     environment:
       RAILS_ENV: "production"
     env_file:
-      - ".env"
+      - .env
 
   openc3-operator:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-operator${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
@@ -225,6 +242,7 @@ services:
       - "openc3-redis-ephemeral"
       - "openc3-buckets"
     volumes:
+      - "openc3-operator-tmp-v:/tmp"
       - "openc3-gems-v:/gems:ro"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -251,6 +269,7 @@ services:
     command: ["ruby", "/openc3/lib/openc3/operators/microservice_operator.rb"]
 
   openc3-traefik:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-traefik${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     volumes:
@@ -285,14 +304,15 @@ services:
       REQUESTS_CA_BUNDLE: "/devel/cacert.pem"
       NODE_EXTRA_CA_CERTS: "/devel/cacert.pem"
     healthcheck:
-      # Test that Traefik process is running - ping endpoint is not configured
-      test: ["CMD-SHELL", "pgrep traefik || exit 1"]
+      # Use traefik's built-in healthcheck which uses the ping entrypoint
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
       interval: 10s
       timeout: 3s
       retries: 5
       start_period: 10s
 
   openc3-cosmos-init:
+    read_only: true
     user: "${OPENC3_USER_ID:-1001}:${OPENC3_GROUP_ID:-1001}"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-cosmos-enterprise-init${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: on-failure
@@ -302,6 +322,7 @@ services:
       - "openc3-redis-ephemeral"
       - "openc3-buckets"
     volumes:
+      - "openc3-init-tmp-v:/tmp"
       - "openc3-gems-v:/gems"
       - "./plugins:/plugins:z"
       - "./cacert.pem:/devel/cacert.pem:z"
@@ -320,6 +341,7 @@ services:
       - .env
 
   openc3-postgresql:
+    read_only: true
     user: "postgres"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-postgresql${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
@@ -334,8 +356,11 @@ services:
       POSTGRES_DB: "keycloak"
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
+      - "openc3-postgresql-tmp-v:/var/run/postgresql"
       - "openc3-postgresql-v:/var/lib/postgresql/data"
       - "./cacert.pem:/devel/cacert.pem:z"
+    tmpfs:
+      - /tmp
     healthcheck:
       # Test that PostgreSQL is ready to accept connections
       # Uses pg_isready with the configured username and database
@@ -346,6 +371,7 @@ services:
       start_period: 30s
 
   openc3-keycloak:
+    read_only: true
     user: "keycloak"
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-keycloak${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: "unless-stopped"
@@ -358,11 +384,13 @@ services:
       # Use these settings when enabling SSL in keycloak
       # KC_HOSTNAME: "https://mydomain.com/auth"
       KC_HOSTNAME: "http://localhost:2900/auth"
-      KEYCLOAK_ADMIN: "${KEYCLOAK_ADMIN}"
-      KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD}"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD}"
       KC_DB_USERNAME: "${KC_DB_USERNAME}"
       KC_DB_PASSWORD: "${KC_DB_PASSWORD}"
     volumes:
+      - "openc3-keycloak-tmp-v:/tmp"
+      - "openc3-keycloak-data-v:/opt/keycloak/data"
       - "./cacert.pem:/devel/cacert.pem:z"
     depends_on:
       - openc3-postgresql
@@ -376,6 +404,7 @@ services:
       start_period: 60s
 
   openc3-grafana:
+    read_only: true
     image: "${OPENC3_ENTERPRISE_REGISTRY}/${OPENC3_ENTERPRISE_NAMESPACE}/openc3-enterprise-grafana${OPENC3_IMAGE_SUFFIX}:${OPENC3_ENTERPRISE_TAG}"
     restart: unless-stopped
     volumes:
@@ -390,12 +419,8 @@ services:
         max-file: "3"
     healthcheck:
       # Test Grafana API health endpoint
-      # Uses wget since curl is not included in the official Grafana image
-      test:
-        [
-          "CMD-SHELL",
-          "wget --quiet --tries=1 --spider http://localhost:3000/api/health || exit 1",
-        ]
+      # Uses curl - available in both standard and UBI/IronBank Grafana images
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -409,3 +434,11 @@ volumes:
   openc3-gems-v: {}
   openc3-postgresql-v: {}
   openc3-grafana-v: {}
+  openc3-cmd-tlm-api-tmp-v: {}
+  openc3-script-runner-api-tmp-v: {}
+  openc3-operator-tmp-v: {}
+  openc3-init-tmp-v: {}
+  openc3-metrics-tmp-v: {}
+  openc3-postgresql-tmp-v: {}
+  openc3-keycloak-tmp-v: {}
+  openc3-keycloak-data-v: {}
