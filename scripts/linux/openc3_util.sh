@@ -91,7 +91,8 @@ save_tar() {
   docker pull $repo/$namespace/openc3-enterprise-nfs$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-operator$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-postgresql$suffix:$tag
-  docker pull $repo/$namespace/openc3-enterprise-redis$suffix:$tag  docker pull $repo/$namespace/openc3-enterprise-traefik$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-redis$suffix:$tag
+  docker pull $repo/$namespace/openc3-enterprise-traefik$suffix:$tag
   docker pull $repo/$namespace/openc3-enterprise-tsdb$suffix:$tag
 
   docker save $repo/$namespace/openc3-cosmos-enterprise-cmd-tlm-api$suffix:$tag -o tmp/openc3-cosmos-enterprise-cmd-tlm-api$suffix-$tag.tar
