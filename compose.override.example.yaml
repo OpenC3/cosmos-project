@@ -5,15 +5,22 @@
 # if purchased from OpenC3, Inc.
 
 # ---------------------------------------------------------------------------
-# Local compose override
+# Example local compose override
 # ---------------------------------------------------------------------------
-# Edit this file to customize your
-# deployment WITHOUT modifying the upstream compose.yaml. This keeps pulling
-# in future COSMOS updates clean (compose.yaml stays pristine).
+# This is an EXAMPLE. Don't edit it - COSMOS upgrades replace it. Instead copy
+# it (or just the blocks you need) to compose.override.yaml and edit that:
+#
+#   cp compose.override.example.yaml compose.override.yaml
+#
+# compose.override.yaml is yours: COSMOS never ships it and 'openc3.sh upgrade'
+# never touches it, so your customizations survive upgrades and compose.yaml
+# stays pristine. Commit it to your project's git repository.
 #
 # openc3.sh automatically merges compose.override.yaml on top of compose.yaml
 # when it exists (docker compose -f compose.yaml -f compose.override.yaml ...),
-# so no other changes are needed. See:
+# so no other changes are needed. This example file is NOT loaded. After an
+# upgrade, compare this file with your compose.override.yaml to see newly
+# documented options. See:
 #   https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
 #
 # UNCOMMENT "services:" TOO
@@ -44,8 +51,8 @@
 #
 # DO NOT PUT SECRETS HERE
 # ---------------------------------------------------------------------------
-# This file is tracked by git. Never hardcode passwords / keys
-# (OPENC3_*_PASSWORD, SECRET_KEY_BASE, etc.) in this file. To override a
+# compose.override.yaml is tracked by git. Never hardcode passwords / keys
+# (OPENC3_*_PASSWORD, SECRET_KEY_BASE, etc.) in it. To override a
 # secret, put it in a .env.local file next to .env (it is gitignored and is
 # loaded after .env, so its values win). compose.yaml already reads the
 # secrets via ${VAR} interpolation, so setting the value in .env.local is all
@@ -61,8 +68,9 @@
 #       # Number of Puma workers (processes). compose.yaml ships a default;
 #       # set this to roughly the number of CPU cores you want the API to use.
 #       - WEB_CONCURRENCY=16
-#       # Enable a default queue for ALL commands. Commands can only opt out by
-#       # specifying a specific queue with the 'queue' parameter.
+#       # Enable a default queue for ALL commands. Commands opt out by passing
+#       # queue=False (Python) / queue: false (Ruby), or go to a different queue
+#       # by naming it with the 'queue' parameter.
 #       # Need here as well as in openc3-cosmos-init because init creates the queue
 #       - OPENC3_DEFAULT_QUEUE=DEFAULT
 #       # Rate limiting for authentication endpoints (defaults shown). Prevents
@@ -90,13 +98,13 @@
 #       # compose.yaml. env_file also works for adding (but NOT overriding)
 #       # variables that compose.yaml does not already list.
 #       - MY_CUSTOM_SETTING=value
-#       # Iroh relay for openc3-app bridges. Without it, a bridge is only
-#       # reachable by a co-located openc3-app (same machine, direct). To pair
-#       # a REMOTE openc3-app (across the internet/NAT), uncomment this so the
+#       # Iroh relay for openc3-cosmos-app bridges. Without it, a bridge is only
+#       # reachable by a co-located openc3-cosmos-app (same machine, direct). To pair
+#       # a REMOTE openc3-cosmos-app (across the internet/NAT), uncomment this so the
 #       # bridge hub advertises a relay in its ticket, and set the SAME value
-#       # in openc3-app's environment on the host. The value below is an n0
+#       # in openc3-cosmos-app's environment on the host. The value below is an n0
 #       # public relay; use a nearer n0 region or a self-hosted relay URL if
-#       # you prefer. See openc3-app/docs/bridge-architecture.md.
+#       # you prefer. See openc3-cosmos-app/docs/bridge-architecture.md.
 #       - OPENC3_BRIDGE_RELAY=https://use1-1.relay.n0.iroh.link
 #     # Expose an interface/router port to the host
 #     ports:
@@ -113,8 +121,9 @@
 #       # Disable install of the Demo. Unlike the OPENC3_NO_* flags below,
 #       # this one reads its value: false, 0 and empty are all off.
 #       - OPENC3_DEMO=false
-#       # Enable a default queue for ALL commands. Commands can only opt out by
-#       # specifying a specific queue with the 'queue' parameter.
+#       # Enable a default queue for ALL commands. Commands opt out by passing
+#       # queue=False (Python) / queue: false (Ruby), or go to a different queue
+#       # by naming it with the 'queue' parameter.
 #       # Need here as well as in openc3-cosmos-cmd-tlm-api because init creates the queue
 #       - OPENC3_DEFAULT_QUEUE=DEFAULT
 #       # Force the init container to reinstall all plugins even if the same
@@ -131,6 +140,7 @@
 #       - OPENC3_NO_SCRIPTRUNNER=1
 #       - OPENC3_NO_PACKETVIEWER=1
 #       - OPENC3_NO_TLMVIEWER=1
+#       - OPENC3_NO_DASHBOARDS=1
 #       - OPENC3_NO_TLMGRAPHER=1
 #       - OPENC3_NO_DATAEXTRACTOR=1
 #       - OPENC3_NO_DATAVIEWER=1
